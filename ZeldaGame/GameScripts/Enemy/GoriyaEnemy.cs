@@ -2,16 +2,15 @@ using Microsoft.Xna.Framework;
 using ZeldaGame.GameScripts.Sprites;
 using ZeldaGame.GameScripts.Tilemapping;
 using System;
+using System.Collections.Generic;
 
 namespace ZeldaGame;
 
 public class GoriyaEnemy : IEnemy
 {
-    private ISprite goriyaSprite;
-    private ISprite goriyaUpSprite;
-    private ISprite goriyaDownSprite;
-    private ISprite goriyaLeftSprite;
-    private ISprite goriyaRightSprite;
+    private Dictionary<SpriteDirection, ISprite> goriyaSprites;
+    private SpriteDirection direction = SpriteDirection.Down;
+    private ISprite currentDrection => goriyaSprites[direction];
     private Vector2 position;
     private Vector2 previousPosition;
     private Random random = new Random();
@@ -23,11 +22,10 @@ public class GoriyaEnemy : IEnemy
     private double secondsSinceLastAttack = 0;
 
     public event System.Action<IProjectile> ProjectileSpawned;
-    public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)goriyaSprite.Size.X, (int)goriyaSprite.Size.Y);
+    public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)currentDrection.Size.X, (int)currentDrection.Size.Y);
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 3.0;
-
 
     public GoriyaEnemy(Vector2 startPosition)
     {
@@ -36,25 +34,25 @@ public class GoriyaEnemy : IEnemy
     public void MoveRight()
     {
         position.X += 1;
-        goriyaSprite = goriyaRightSprite;
+        direction = SpriteDirection.Right;
     }
 
     public void MoveLeft()
     {
         position.X -= 1;
-        goriyaSprite = goriyaLeftSprite;
+        direction = SpriteDirection.Left;
     }
 
     public void MoveUp()
     {
         position.Y -= 1;
-        goriyaSprite = goriyaUpSprite;
+        direction = SpriteDirection.Up;
     }
 
     public void MoveDown()
     {
         position.Y += 1;
-        goriyaSprite = goriyaDownSprite;
+        direction = SpriteDirection.Down;
     }
 
     private const float BoomerangSpeed = 4 * 4;
@@ -109,11 +107,11 @@ public class GoriyaEnemy : IEnemy
     
     public void LoadContent()
     {
-        goriyaUpSprite = EnemySpriteFactory.Instance.CreateGoriyaSprite(SpriteDirection.Up);
-        goriyaDownSprite = EnemySpriteFactory.Instance.CreateGoriyaSprite(SpriteDirection.Down);
-        goriyaLeftSprite = EnemySpriteFactory.Instance.CreateGoriyaSprite(SpriteDirection.Left);
-        goriyaRightSprite = EnemySpriteFactory.Instance.CreateGoriyaSprite(SpriteDirection.Right);
-        goriyaSprite = goriyaRightSprite;
+        goriyaSprites = new Dictionary<SpriteDirection, ISprite>();
+        foreach (SpriteDirection dir in Enum.GetValues<SpriteDirection>())
+        {
+            goriyaSprites[dir] = EnemySpriteFactory.Instance.CreateGoriyaSprite(dir);
+        }
     }
 
     public void Update(GameTime gameTime)
@@ -123,7 +121,7 @@ public class GoriyaEnemy : IEnemy
         {
             if (boomerang.IsActive)
             {
-                goriyaSprite.Update(gameTime);
+                currentDrection.Update(gameTime);
                 return;
             }
 
@@ -163,11 +161,11 @@ public class GoriyaEnemy : IEnemy
             Attack();
         }
 
-        goriyaSprite.Update(gameTime);
+        currentDrection.Update(gameTime);
     }
 
     public void Draw(GameTime gameTime)
     {
-        goriyaSprite.Draw(gameTime, position);
+        currentDrection.Draw(gameTime, position);
     }
 }
