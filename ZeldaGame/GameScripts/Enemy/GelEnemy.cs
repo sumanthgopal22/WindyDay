@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using ZeldaGame.GameScripts.Sprites;
 using ZeldaGame.GameScripts.Tilemapping;
 
 namespace ZeldaGame;
@@ -10,7 +11,7 @@ public class GelEnemy : IEnemy, ICollidable
     private Vector2 position;
     private Vector2 previousPosition;
     private const int SideLength = 80; // pixels per side of the square basically the max amount of steps sprite can take before changing directions
-    private int side = 0; // 0 = right, 1 = down, 2 = left, 3 = up
+    private SpriteDirection direction = SpriteDirection.Right;
     private int stepsTaken = 0;
     private Random random = new Random();
     public event System.Action<IProjectile> ProjectileSpawned;
@@ -56,7 +57,7 @@ public class GelEnemy : IEnemy, ICollidable
         {
             position = previousPosition;
 
-            this.side = random.Next(4);
+            direction = RandomDirection();
             stepsTaken = 0;
         }
 
@@ -72,6 +73,11 @@ public class GelEnemy : IEnemy, ICollidable
         }
     }
 
+    private SpriteDirection RandomDirection()
+    {
+        return (SpriteDirection)random.Next(4);
+    }
+
     public void LoadContent()
     {
         gelSprite = EnemySpriteFactory.Instance.CreateGelSprite();
@@ -81,19 +87,19 @@ public class GelEnemy : IEnemy, ICollidable
     {
         previousPosition = position;
 
-        switch (side)
+        switch (direction)
         {
-            case 0: 
-                MoveRight(); 
+            case SpriteDirection.Right:
+                MoveRight();
                 break;
-            case 1: 
-                MoveDown(); 
+            case SpriteDirection.Down:
+                MoveDown();
                 break;
-            case 2: 
-                MoveLeft(); 
+            case SpriteDirection.Left:
+                MoveLeft();
                 break;
-            case 3: 
-                MoveUp(); 
+            case SpriteDirection.Up:
+                MoveUp();
                 break;
         }
 
@@ -101,7 +107,7 @@ public class GelEnemy : IEnemy, ICollidable
         if (stepsTaken >= SideLength)
         {
             stepsTaken = 0;
-            side = random.Next(4);
+            direction = RandomDirection();
         }
         gelSprite.Update(gameTime);
 

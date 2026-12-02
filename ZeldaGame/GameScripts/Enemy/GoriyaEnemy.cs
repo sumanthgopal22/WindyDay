@@ -15,7 +15,6 @@ public class GoriyaEnemy : IEnemy
     private Vector2 previousPosition;
     private Random random = new Random();
     private const int SideLength = 80; // pixels per side of the square basically the max amount of steps sprite can take before changing directions
-    private int side = 0; // 0 = right, 1 = down, 2 = left, 3 = up
     private int stepsTaken = 0;
     private Boomerang boomerang = null; // null when Goriya is not throwing
     private const double SecondsBetweenAttacks = 3.0;
@@ -62,20 +61,20 @@ public class GoriyaEnemy : IEnemy
     public void Attack()
     {
         Vector2 velocity;
-        switch (side)
+        switch (direction)
         {
-            case 0: 
-                velocity = new Vector2(BoomerangSpeed, 0); 
-                break;  // right
-            case 1: 
-                velocity = new Vector2(0, BoomerangSpeed); 
-                break;  // down
-            case 2: 
-                velocity = new Vector2(-BoomerangSpeed, 0); 
-                break; // left
-            default: 
-                velocity = new Vector2(0, -BoomerangSpeed); 
-                break; // up
+            case SpriteDirection.Right:
+                velocity = new Vector2(BoomerangSpeed, 0);
+                break;
+            case SpriteDirection.Down:
+                velocity = new Vector2(0, BoomerangSpeed);
+                break;
+            case SpriteDirection.Left:
+                velocity = new Vector2(-BoomerangSpeed, 0);
+                break;
+            default: // Up
+                velocity = new Vector2(0, -BoomerangSpeed);
+                break;
         }
 
         Vector2 throwPosition = new Vector2(position.X + 8, position.Y + 12);
@@ -90,7 +89,7 @@ public class GoriyaEnemy : IEnemy
         {
             position = previousPosition;
 
-            this.side = random.Next(4);
+            direction = RandomDirection();
             stepsTaken = 0;
         }
         if (target is IProjectile weapon)
@@ -105,6 +104,11 @@ public class GoriyaEnemy : IEnemy
         }
     }
     
+    private SpriteDirection RandomDirection()
+    {
+        return (SpriteDirection)random.Next(4);
+    }
+
     public void LoadContent()
     {
         goriyaSprites = new Dictionary<SpriteDirection, ISprite>();
@@ -130,19 +134,19 @@ public class GoriyaEnemy : IEnemy
 
         previousPosition = position;
 
-        switch (side)
+        switch (direction)
         {
-            case 0: 
-                MoveRight(); 
+            case SpriteDirection.Right:
+                MoveRight();
                 break;
-            case 1: 
-                MoveDown(); 
+            case SpriteDirection.Down:
+                MoveDown();
                 break;
-            case 2: 
-                MoveLeft(); 
+            case SpriteDirection.Left:
+                MoveLeft();
                 break;
-            case 3: 
-                MoveUp(); 
+            case SpriteDirection.Up:
+                MoveUp();
                 break;
         }
 
@@ -150,7 +154,7 @@ public class GoriyaEnemy : IEnemy
         if (stepsTaken >= SideLength)
         {
             stepsTaken = 0;
-            side = random.Next(4);
+            direction = RandomDirection();
         }
 
         // Attack every few seconds

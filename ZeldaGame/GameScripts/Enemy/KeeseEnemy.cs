@@ -10,7 +10,18 @@ public class KeeseEnemy : IEnemy
     private Vector2 position;
     private Vector2 previousPosition;
     private const int SideLength = 40; // how many steps Keese flies before picking a new direction
-    private int side = 0; // 0 = right, 1 = down, 2 = left, 3 = up, 4 = up-right, 5 = down-right, 6 = down-left, 7 = up-left
+    private static readonly Vector2[] FlyDirections =
+    {
+        new Vector2(1, 0),   // right
+        new Vector2(0, 1),   // down
+        new Vector2(-1, 0),  // left
+        new Vector2(0, -1),  // up
+        new Vector2(1, -1),  // up-right
+        new Vector2(1, 1),   // down-right
+        new Vector2(-1, 1),  // down-left
+        new Vector2(-1, -1), // up-left
+    };
+    private Vector2 direction = FlyDirections[0];
     private int stepsTaken = 0;
     public event Action<IProjectile> ProjectileSpawned;
     private Random random = new Random();
@@ -56,7 +67,7 @@ public class KeeseEnemy : IEnemy
         {
             position = previousPosition;
 
-            this.side = random.Next(8);
+            direction = RandomDirection();
             stepsTaken = 0;
         }
 
@@ -72,6 +83,11 @@ public class KeeseEnemy : IEnemy
         }
     }
 
+    private Vector2 RandomDirection()
+    {
+        return FlyDirections[random.Next(FlyDirections.Length)];
+    }
+
     public void LoadContent()
     {
         keeseSprite = EnemySpriteFactory.Instance.CreateKeeseSprite();
@@ -79,46 +95,14 @@ public class KeeseEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
-
         previousPosition = position;
-
-        switch (side)
-        {
-            case 0: 
-                MoveRight(); 
-                break;
-            case 1: 
-                MoveDown(); 
-                break;
-            case 2: 
-                MoveLeft(); 
-                break;
-            case 3: 
-                MoveUp(); 
-                break;
-            case 4: 
-                MoveUp(); 
-                MoveRight(); 
-                break;
-            case 5: 
-                MoveDown(); 
-                MoveRight(); 
-                break;
-            case 6: 
-                MoveDown(); 
-                MoveLeft(); 
-                break;
-            case 7: 
-                MoveUp(); 
-                MoveLeft(); 
-                break;
-        }
+        position += direction;
 
         stepsTaken++;
         if (stepsTaken >= SideLength)
         {
             stepsTaken = 0;
-            side = random.Next(8);
+            direction = RandomDirection();
         }
 
         keeseSprite.Update(gameTime);

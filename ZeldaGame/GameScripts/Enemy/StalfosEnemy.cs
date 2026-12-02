@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using ZeldaGame.GameScripts.Sprites;
 using ZeldaGame.GameScripts.Tilemapping;
 
 namespace ZeldaGame;
@@ -10,7 +11,7 @@ public class StalfosEnemy : IEnemy
     private Vector2 position;
     private Vector2 previousPosition;
     private const int StepsBeforeTurning = 60; // how many steps (pixels) Stalfos walks before picking a new direction
-    private int side = 0; // 0 = right, 1 = down, 2 = left, 3 = up
+    private SpriteDirection direction = SpriteDirection.Right;
     private int stepsTaken = 0;
     private Random random = new Random();
     public event Action<IProjectile> ProjectileSpawned;
@@ -56,7 +57,7 @@ public class StalfosEnemy : IEnemy
         {
             position = previousPosition;
 
-            this.side = random.Next(4);
+            direction = RandomDirection();
             stepsTaken = 0;
         }
 
@@ -72,6 +73,11 @@ public class StalfosEnemy : IEnemy
         }
     }
 
+    private SpriteDirection RandomDirection()
+    {
+        return (SpriteDirection)random.Next(4);
+    }
+
     public void LoadContent()
     {
         stalfosSprite = EnemySpriteFactory.Instance.CreateStalfosSprite();
@@ -81,28 +87,27 @@ public class StalfosEnemy : IEnemy
     {
         previousPosition = position;
 
-        switch (side)
+        switch (direction)
         {
-            case 0: 
-                MoveRight(); 
+            case SpriteDirection.Right:
+                MoveRight();
                 break;
-            case 1: 
-                MoveDown(); 
+            case SpriteDirection.Down:
+                MoveDown();
                 break;
-            case 2: 
-                MoveLeft(); 
+            case SpriteDirection.Left:
+                MoveLeft();
                 break;
-            case 3: 
-                MoveUp(); 
+            case SpriteDirection.Up:
+                MoveUp();
                 break;
         }
 
-        // Like the original game, Stalfos wanders by picking a random direction every so often
         stepsTaken++;
         if (stepsTaken >= StepsBeforeTurning)
         {
             stepsTaken = 0;
-            side = random.Next(4);
+            direction = RandomDirection();
         }
 
         stalfosSprite.Update(gameTime);

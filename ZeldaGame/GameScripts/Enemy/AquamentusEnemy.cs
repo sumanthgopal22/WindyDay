@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame;
 
@@ -8,7 +9,7 @@ public class AquamentusEnemy : IEnemy
     private ISprite aquamentusSprite;
     private Vector2 position;
     private const int SideLength = 100; // how many steps (pixels) Aquamentus moves before going opposite direction
-    private int side = 0; // 0 = right and 1 = left
+    private SpriteDirection direction = SpriteDirection.Right; // Aquamentus only paces left and right
     private int stepsTaken = 0;
     private List<Fireball> fireballs = new List<Fireball>();
     private const double SecondsBetweenAttacks = 2.0;
@@ -78,12 +79,12 @@ public class AquamentusEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
-        switch (side)
+        switch (direction)
         {
-            case 0:
+            case SpriteDirection.Right:
                 MoveRight();
                 break;
-            case 1:
+            case SpriteDirection.Left:
                 MoveLeft();
                 break;
         }
@@ -92,7 +93,7 @@ public class AquamentusEnemy : IEnemy
         if (stepsTaken >= SideLength)
         {
             stepsTaken = 0;
-            side = (side + 1) % 2;
+            direction = direction == SpriteDirection.Right ? SpriteDirection.Left : SpriteDirection.Right;
         }
 
         // Attack every few seconds
