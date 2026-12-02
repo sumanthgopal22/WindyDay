@@ -1,9 +1,7 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Media;
 using System;
 using System.Collections.Generic;
 using ZeldaGame.GameScripts.Commands;
@@ -26,8 +24,6 @@ namespace ZeldaGame
         private SpriteFont _titleFont;
         private SpriteFont _itemFont;
         private Texture2D _background;
-        private SoundEffect _navigateSound;
-        private Song _backgroundMusic;
         private Texture2D _pixel;
 
         // Position and layout consts
@@ -56,7 +52,7 @@ namespace ZeldaGame
             if (_items.Count == 0) return;
 
             _selectedIndex = (_selectedIndex + 1) % _items.Count;
-            _navigateSound?.Play();
+            SoundManager.Instance.Play(Sfx.MenuNavigate);
         }
 
         public void SelectPrevious()
@@ -64,7 +60,7 @@ namespace ZeldaGame
             if (_items.Count == 0) return;
 
             _selectedIndex = (_selectedIndex - 1 + _items.Count) % _items.Count;
-            _navigateSound?.Play();
+            SoundManager.Instance.Play(Sfx.MenuNavigate);
         }
 
         public void ExecuteSelected()
@@ -80,8 +76,6 @@ namespace ZeldaGame
             _titleFont = content.Load<SpriteFont>("MIDELTANK_Demo");
             _itemFont = content.Load<SpriteFont>("AppleGaramond");
             _background = content.Load<Texture2D>("zelda_bg");
-            _navigateSound = content.Load<SoundEffect>("Blip7");
-            _backgroundMusic = content.Load<Song>("MainMenuMusic");
 
             GraphicsDevice targetDevice = device ?? ((IGraphicsDeviceService)content.ServiceProvider.GetService(typeof(IGraphicsDeviceService)))?.GraphicsDevice;
 
@@ -91,17 +85,8 @@ namespace ZeldaGame
                 _pixel.SetData(new[] { Color.White });
             }
 
-            PlayMusic();
+            SoundManager.Instance.PlayMainMenuMusic();
             _previousKeyboardState = Keyboard.GetState();
-        }
-
-        public void PlayMusic()
-        {
-            if (_backgroundMusic == null) return;
-
-            MediaPlayer.IsRepeating = true;
-            MediaPlayer.Volume = 0.4f;
-            MediaPlayer.Play(_backgroundMusic);
         }
 
         public void Update(GameTime gameTime)
@@ -122,7 +107,7 @@ namespace ZeldaGame
             }
             else if (IsKeyPressed(currentKeyboardState, Keys.E))
             {
-                MediaPlayer.IsMuted = !MediaPlayer.IsMuted;
+                SoundManager.Instance.ToggleMute();
             }
 
             _previousKeyboardState = currentKeyboardState;

@@ -2,26 +2,27 @@ namespace ZeldaGame;
 
 public enum Sfx
 {
-    SwordSlash,      
-    SwordShoot,      
+    SwordSlash,
+    SwordShoot,
     ShieldDeflect,
-    
-    ArrowShoot,    
-    BoomerangThrow,  
-    BombDrop,        
-    BombBlow,        
-    CandleFire,      
 
-    Hurt,            
-    LowHealth,       
-    Die,             
+    ArrowShoot,
+    BoomerangThrow,
+    BombDrop,
+    BombBlow,
+    CandleFire,
 
-    GetItem,         
-    GetHeart,        
-    GetRupee,        
-    GetKey,         
-    Refill,          
-    OverHeadItem,         
+    Hurt,
+    LowHealth,
+    Die,
 
-    Stairs,         
+    GetItem,
+    GetHeart,
+    GetRupee,
+    GetKey,
+    Refill,
+    OverHeadItem,
+
+    Stairs,
+    MenuNavigate,
 }
