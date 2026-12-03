@@ -15,7 +15,7 @@ public class Game1 : Core
     public List<IController> ControllerList { get; private set; }
 
     // Player
-    public IPlayer Player {  get; private set; }
+    public IPlayer Player { get; private set; }
 
     // Screens
     public IScreen CurrentScreen { get; set; }
@@ -31,13 +31,21 @@ public class Game1 : Core
     // ===================================================================================
 
     // The game is laid out at the NES screen size times 4 (256x176 * 4).
-    // Use GameWidth/GameHeight for anything that measures the screen, not the window size,
-    // because the window can be smaller and Draw scales the picture down to fit it.
+    // GameWidth/GameHeight describe the ROOM area only.
     public const int GameWidth = 1024;
     public const int GameHeight = 704;
+
+    // Total vertical content = HUD (256) + room (704).
+    // Menus and gameplay both fill this full content area.
+    public const int TotalGameHeight = 256 + GameHeight;   // 960
+
     private const int WindowWidth = 768;
+    // 768 * (960 / 1024) = 720 — fits HUD + room with no clipping.
     private const int WindowHeight = 720;
     public const float WindowScale = (float)WindowWidth / GameWidth;
+
+    // No uncovered area now, but keep the constant for consistency / future changes.
+    private const float LetterboxY = 0f;
 
     public Game1() : base("Sprint 0 Game", WindowWidth, WindowHeight, false)
     {
@@ -58,7 +66,7 @@ public class Game1 : Core
 
         // Initialize state machine
         GameStateMachine = new GameStateMachine(this);
-        
+
         //Keyboard controls for Link
         KeyboardController keyboardController = new KeyboardController();
         keyboardController.RegisterHeldCommand(Keys.D, new MoveRightCommand(Player));
@@ -117,17 +125,26 @@ public class Game1 : Core
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(new Color(147, 187, 236));
 
-        // These screens set up their own SpriteBatch camera so they can slide around
+        GraphicsDevice.Clear(Color.Black);
+
+        // These screens set up their own SpriteBatch camera so they can slide around.
         if (CurrentScreen is GameplayScreen || CurrentScreen is ItemSelectScreen)
         {
-            CurrentScreen.Draw(SpriteBatch, gameTime);
+            if (CurrentScreen is GameplayScreen gameplay)
+            {
+                gameplay.Draw(SpriteBatch, gameTime, new Vector2(0f, LetterboxY));
+            }
+            else
+            {
+                CurrentScreen.Draw(SpriteBatch, gameTime);
+            }
         }
         else
         {
             Matrix scale = Matrix.CreateScale(WindowScale);
-            SpriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: scale);
+            Matrix letterbox = scale * Matrix.CreateTranslation(0f, LetterboxY, 0f);
+            SpriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: letterbox);
             CurrentScreen.Draw(SpriteBatch, gameTime);
             SpriteBatch.End();
         }

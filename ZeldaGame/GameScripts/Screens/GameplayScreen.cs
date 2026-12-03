@@ -123,10 +123,6 @@ namespace ZeldaGame.GameScripts.Screens
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
         {
             Draw(spriteBatch, gameTime, Vector2.Zero);
-            Matrix scale = Matrix.CreateScale(Game1.WindowScale);
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: scale);
-            hud.Draw(spriteBatch);
-            spriteBatch.End();
         }
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime, Vector2 screenOffset)
@@ -140,12 +136,24 @@ namespace ZeldaGame.GameScripts.Screens
             if (!roomManager.IsTransitioning)
             {
                 DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, screenOffset, drawPlayer: true);
+                DrawHud(spriteBatch, screenOffset);
                 return;
             }
 
             var (_, sourceOffset, destinationOffset) = roomManager.GetTransitionOffsets(screenOffset);
             DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, sourceOffset, drawPlayer: true);
             DrawRoomWithCamera(spriteBatch, roomManager.ActiveTransition.Destination, gameTime, destinationOffset, drawPlayer: false);
+            DrawHud(spriteBatch, screenOffset);
+        }
+
+        private void DrawHud(SpriteBatch spriteBatch, Vector2 screenOffset)
+        {
+
+            Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
+            Matrix hudTransform = scale * Matrix.CreateTranslation(screenOffset.X, screenOffset.Y, 0f);
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudTransform);
+            hud.Draw(spriteBatch);
+            spriteBatch.End();
         }
 
         private void DrawRoomWithCamera(
@@ -156,6 +164,7 @@ namespace ZeldaGame.GameScripts.Screens
             bool drawPlayer
         )
         {
+
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
             Matrix camera = Matrix.CreateTranslation(offset.X, offset.Y + HUDHeight, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
