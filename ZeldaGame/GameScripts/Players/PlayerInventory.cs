@@ -45,7 +45,7 @@ public class PlayerInventory
     public bool HasMap { get; private set; }
     public bool HasCompass { get; private set; }
 
-    public bool CanFireArrow => HasBow && HasArrow && RupeeCount > 0;
+    public bool CanFireArrow => HasBow && RupeeCount > 0; // add && HasArrow back if we add arrows to the dungeon
 
     public bool IsItemAvailable(EquippableItem item) => item switch
     {
