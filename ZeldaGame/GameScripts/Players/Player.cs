@@ -24,6 +24,7 @@ public class Player : IPlayer
     public bool IsDead { get; set; }
     public int MaxHealth { get; } = 6;
     public int Health { get; set; } = 6;
+    public PlayerInventory Inventory { get; } = new();
     public bool IsDeathAnimationComplete => 
         stateMachine.CurrentState is DeadLinkState deadState && deadState.IsDeathSequenceComplete;
 
@@ -311,6 +312,7 @@ public class Player : IPlayer
 
         sprite.SetDirection(finalDirection);
         sprite.Reset();
+        Inventory.Reset();
         ChangeState(new IdleLinkState(this));
     }
 }
