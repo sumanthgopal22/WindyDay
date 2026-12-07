@@ -148,9 +148,8 @@ namespace ZeldaGame.GameScripts.Screens
 
         private void DrawHud(SpriteBatch spriteBatch, Vector2 screenOffset)
         {
-
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
-            Matrix hudTransform = scale * Matrix.CreateTranslation(screenOffset.X, screenOffset.Y, 0f);
+            Matrix hudTransform = Matrix.CreateTranslation(screenOffset.X, screenOffset.Y, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudTransform);
             hud.Draw(spriteBatch);
             spriteBatch.End();

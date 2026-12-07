@@ -314,7 +314,12 @@ namespace ZeldaGame.GameScripts.Screens
             Matrix camera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
             DrawInventory(spriteBatch);
-            spriteBatch.Draw(background, new Rectangle(0, Game1.GameHeight, Game1.GameWidth, 256), Color.White);
+            spriteBatch.End();
+
+            // Draw the HUD attached to the bottom of the inventory (slides from Y=0 to Y=GameHeight)
+            Matrix hudCamera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y + Game1.GameHeight, 0f) * scale;
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudCamera);
+            hud.Draw(spriteBatch);
             spriteBatch.End();
         }
 

@@ -134,6 +134,7 @@ public class Player : IPlayer
                 sprite.PlayAction(LinkSpriteAction.UseItem);
                 break;
             case ProjectileType.Bomb:
+                PlaceBomb();
                 break;
         }
 
