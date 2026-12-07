@@ -37,13 +37,35 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
                 return;
             }
 
-            // Start closing when pressing Enter, Tab, or I (ignored while still sliding)
-            if (itemSelectScreen.IsOpen &&
-                (IsKeyPressed(currentKeyboardState, Keys.Enter) ||
-                 IsKeyPressed(currentKeyboardState, Keys.Tab) ||
-                 IsKeyPressed(currentKeyboardState, Keys.I)))
+            if (itemSelectScreen.IsOpen)
             {
-                itemSelectScreen.Close();
+                // Start closing when pressing Enter, Tab, or I (ignored while still sliding)
+                if (IsKeyPressed(currentKeyboardState, Keys.Enter) ||
+                    IsKeyPressed(currentKeyboardState, Keys.Tab) ||
+                    IsKeyPressed(currentKeyboardState, Keys.I))
+                {
+                    itemSelectScreen.Close();
+                    previousKeyboardState = currentKeyboardState;
+                    return;
+                }
+
+                // Cursor navigation across owned inventory items
+                if (IsKeyPressed(currentKeyboardState, Keys.Left) || IsKeyPressed(currentKeyboardState, Keys.A))
+                {
+                    itemSelectScreen.MoveCursorLeft();
+                }
+                else if (IsKeyPressed(currentKeyboardState, Keys.Right) || IsKeyPressed(currentKeyboardState, Keys.D))
+                {
+                    itemSelectScreen.MoveCursorRight();
+                }
+                else if (IsKeyPressed(currentKeyboardState, Keys.Up) || IsKeyPressed(currentKeyboardState, Keys.W))
+                {
+                    itemSelectScreen.MoveCursorUp();
+                }
+                else if (IsKeyPressed(currentKeyboardState, Keys.Down) || IsKeyPressed(currentKeyboardState, Keys.S))
+                {
+                    itemSelectScreen.MoveCursorDown();
+                }
             }
 
             previousKeyboardState = currentKeyboardState;
