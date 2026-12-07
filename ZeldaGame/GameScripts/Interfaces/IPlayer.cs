@@ -18,10 +18,7 @@ public interface IPlayer : ICollidable
     bool IsDeathAnimationComplete { get; }
     int Health { get; set; }
     int MaxHealth { get; }
-    int Rupees { get; set; }
-    int Keys { get; set; }
-    int Bombs { get; set; }
-    bool CollectedMap { get; set; }
+    PlayerInventory Inventory { get; }
 
     new Rectangle BoundingBox { get; }
     Vector2 Position { get; set; }
@@ -32,6 +29,7 @@ public interface IPlayer : ICollidable
     void MoveUp();
     void MoveDown();
     void UseItem(ProjectileType projectileType);
+    void UseEquippedItem();
     void PickUpItem(IItem item);
     void DropHeldItem();
 

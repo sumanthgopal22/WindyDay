@@ -1,3 +1,5 @@
+using System;
+
 namespace ZeldaGame;
 
 public static class PlayerItemCollisionHandler
@@ -7,20 +9,44 @@ public static class PlayerItemCollisionHandler
         // Concrete items apply their effects
         switch (item)
         {
-            case RupeeItem:
-                player.Rupees++;
-                break;
-            case HeartItem:
-                player.Health += 2;
-                break;
-            case NormalKeyItem:
-                player.Keys++;
+            case WoodenBoomerangItem:
+                player.Inventory.CollectBoomerang();
                 break;
             case BombItem:
-                player.Bombs++;
+                player.Inventory.AddBombs();
+                break;
+            case BowItem:
+                player.Inventory.CollectBow();
+                break;
+            case WoodenArrowItem:
+                player.Inventory.CollectArrow();
+                break;
+            case BlueCandleItem:
+                player.Inventory.CollectBlueCandle();
+                break;
+            case BluePotionItem:
+                player.Inventory.CollectBluePotion();
                 break;
             case MapItem:
-                player.CollectedMap = true;
+                player.Inventory.CollectMap();
+                break;
+            case CompassItem:
+                player.Inventory.CollectCompass();
+                break;
+            case RupeeItem:
+                player.Inventory.AddRupees();
+                break;
+            case NormalKeyItem:
+                player.Inventory.AddKey();
+                break;
+            case HeartItem:
+                player.Health = Math.Min(player.Health + 2, player.MaxHealth);
+                break;
+            case FairyItem:
+                player.Health = player.MaxHealth;
+                break;
+            case HeartContainerItem:
+                player.Health = player.MaxHealth;
                 break;
         }
 
