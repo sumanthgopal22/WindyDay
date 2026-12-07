@@ -134,11 +134,6 @@ public class Player : IPlayer
                 sprite.PlayAction(LinkSpriteAction.UseItem);
                 break;
             case ProjectileType.Bomb:
-                if (Bombs >= 1)
-                {
-                    PlaceBomb();
-                    Bombs--;
-                }
                 break;
         }
 
@@ -379,9 +374,6 @@ public class Player : IPlayer
         activeBoomerang = null;
         activeArrow = null;
         bomb = null;
-        Rupees = 0;
-        Keys = 0;
-        Bombs = 0;
         movement = Vector2.Zero;
         finalDirection = SpriteDirection.Down;
 
