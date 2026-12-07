@@ -10,7 +10,12 @@ public class HUDSprites
     private Texture2D HUDelements;
     private Texture2D background;
     private const int scale = 4;
-    private const int HUDHeight = 256;
+    private IPlayer player;
+    
+    public HUDSprites(IPlayer player)
+    {
+        this.player = player;
+    }
 
     public void LoadContent(GraphicsDevice graphicsDevice)
     {

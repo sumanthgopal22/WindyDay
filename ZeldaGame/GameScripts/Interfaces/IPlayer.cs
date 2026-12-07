@@ -18,6 +18,9 @@ public interface IPlayer : ICollidable
     bool IsDeathAnimationComplete { get; }
     int Health { get; set; }
     int MaxHealth { get; }
+    int Rupees { get; }
+    int Keys { get; }
+    int Bombs { get; }
 
     new Rectangle BoundingBox { get; }
     Vector2 Position { get; set; }

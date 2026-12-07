@@ -132,7 +132,7 @@ namespace ZeldaGame.GameScripts.Screens
 
             pixel = new Texture2D(device, 1, 1);
             pixel.SetData(new[] { Color.White });
-            hud = new HUD();
+            hud = new HUD(game.Player);
             hud.LoadContent(device);
         }
 

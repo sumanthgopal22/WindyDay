@@ -15,9 +15,9 @@ namespace ZeldaGame
     {
         private readonly HUDSprites HUDsprt;
 
-        public HUD()
+        public HUD(IPlayer player)
         {
-            HUDsprt = new HUDSprites();
+            HUDsprt = new HUDSprites(player);
         }
         public void LoadContent(GraphicsDevice graphicsDevice)
         {

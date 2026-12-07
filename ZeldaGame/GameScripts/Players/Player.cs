@@ -24,6 +24,9 @@ public class Player : IPlayer
     public bool IsDead { get; set; }
     public int MaxHealth { get; } = 6;
     public int Health { get; set; } = 6;
+    public int  Rupees { get; set; } = 0;
+    public int Keys { get; set; } = 0;
+    public int Bombs { get; set; } = 0;
     public bool IsDeathAnimationComplete => 
         stateMachine.CurrentState is DeadLinkState deadState && deadState.IsDeathSequenceComplete;
 

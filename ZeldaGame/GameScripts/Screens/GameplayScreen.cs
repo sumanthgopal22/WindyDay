@@ -52,7 +52,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             roomManager.LoadRoom(LevelFile, game);
             previousKeyboardState = Keyboard.GetState();
-            hud = new HUD();
+            hud = new HUD(game.Player);
             hud.LoadContent(device);
         }
 
