@@ -141,6 +141,74 @@ public class Player : IPlayer
         ChangeState(new UsingItemLinkState(this));
     }
 
+    public void UseEquippedItem()
+    {
+        if (IsUsingItem || IsSwingingSword || IsDamaged || IsDead)
+        {
+            return;
+        }
+
+        switch (Inventory.EquippedItem)
+        {
+            case EquippableItem.Boomerang:
+                if (!Inventory.HasBoomerang || (activeBoomerang != null && activeBoomerang.IsActive))
+                {
+                    return;
+                }
+
+                BoomerangThrow();
+                sprite.PlayAction(LinkSpriteAction.UseItem);
+                ChangeState(new UsingItemLinkState(this));
+                break;
+
+            case EquippableItem.Bow:
+                if ((activeArrow != null && activeArrow.IsActive) || !Inventory.TryUseArrow())
+                {
+                    return;
+                }
+
+                FireArrow();
+                sprite.PlayAction(LinkSpriteAction.UseItem);
+                ChangeState(new UsingItemLinkState(this));
+                break;
+
+            case EquippableItem.Bomb:
+                if (!Inventory.TryUseBomb())
+                {
+                    return;
+                }
+
+                PlaceBomb();
+                ChangeState(new UsingItemLinkState(this));
+                break;
+
+            case EquippableItem.BlueCandle:
+                if (!Inventory.HasBlueCandle)
+                {
+                    return;
+                }
+
+                // Spawn flame projectile here once implemented
+                sprite.PlayAction(LinkSpriteAction.UseItem);
+                ChangeState(new UsingItemLinkState(this));
+                break;
+
+            case EquippableItem.BluePotion:
+                if (Health >= MaxHealth || !Inventory.TryUseBluePotion())
+                {
+                    return;
+                }
+
+                Health = MaxHealth;
+                SoundManager.Instance.Play(Sfx.GetHeart);
+                break;
+
+            case EquippableItem.None:
+            default:
+                return;
+        }
+    }
+
     public void PickUpItem(IItem item)
     {
         heldItem = item;
