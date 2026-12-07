@@ -27,6 +27,7 @@ public class Player : IPlayer
     public int  Rupees { get; set; } = 0;
     public int Keys { get; set; } = 0;
     public int Bombs { get; set; } = 0;
+    public bool CollectedMap { get; set; } = false;
     public bool IsDeathAnimationComplete => 
         stateMachine.CurrentState is DeadLinkState deadState && deadState.IsDeathSequenceComplete;
 
@@ -136,7 +137,11 @@ public class Player : IPlayer
                 sprite.PlayAction(LinkSpriteAction.UseItem);
                 break;
             case ProjectileType.Bomb:
-                PlaceBomb();
+                if (Bombs >= 1)
+                {
+                    PlaceBomb();
+                    Bombs--;
+                }
                 break;
         }
 
@@ -309,6 +314,9 @@ public class Player : IPlayer
         activeBoomerang = null;
         activeArrow = null;
         bomb = null;
+        Rupees = 0;
+        Keys = 0;
+        Bombs = 0;
         movement = Vector2.Zero;
         finalDirection = SpriteDirection.Down;
 

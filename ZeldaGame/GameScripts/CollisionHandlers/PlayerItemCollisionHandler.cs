@@ -8,13 +8,19 @@ public static class PlayerItemCollisionHandler
         switch (item)
         {
             case RupeeItem:
-                // Increase rupee count
+                player.Rupees++;
                 break;
             case HeartItem:
-                // Heal player
+                player.Health += 2;
                 break;
             case NormalKeyItem:
-                // Increment key count
+                player.Keys++;
+                break;
+            case BombItem:
+                player.Bombs++;
+                break;
+            case MapItem:
+                player.CollectedMap = true;
                 break;
         }
 

@@ -121,19 +121,19 @@ public class HUDSprites
     {
         DrawFont(spriteBatch, 96, 16, 14);
         DrawFont(spriteBatch, 104, 16, 0);
-        DrawFont(spriteBatch, 112, 16, 0);
+        DrawFont(spriteBatch, 112, 16, player.Rupees);
     }
     private void DrawKeyCount(SpriteBatch spriteBatch)
     {
         DrawFont(spriteBatch, 96, 32, 14);
         DrawFont(spriteBatch, 104, 32, 0);
-        DrawFont(spriteBatch, 112, 32, 0);
+        DrawFont(spriteBatch, 112, 32, player.Keys);
     }
     private void DrawBombCount(SpriteBatch spriteBatch)
     {
         DrawFont(spriteBatch, 96, 40, 14);
         DrawFont(spriteBatch, 104, 40, 0);
-        DrawFont(spriteBatch, 112, 40, 0);
+        DrawFont(spriteBatch, 112, 40, player.Bombs);
     }
     private void DrawItemB(SpriteBatch spriteBatch)
     {
@@ -151,18 +151,19 @@ public class HUDSprites
     }
     private void DrawMap(SpriteBatch spriteBatch)
     {
-        
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 16);
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 24);
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 32);
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 56, 24);
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 40, 24);
-        DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 64, 20);
-        DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 72, 20);
-        DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 40, 16);
-        DrawAt(spriteBatch, new Rectangle(672, 108, 8, 8), 40, 32);
-        DrawAt(spriteBatch, new Rectangle(672, 108, 8, 8), 56, 32);
-        DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 32, 24);
-
+        if (player.CollectedMap == true)
+        {
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 16);
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 24);
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 48, 32);
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 56, 24);
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 40, 24);
+            DrawAt(spriteBatch, new Rectangle(681, 108, 8, 8), 64, 20);
+            DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 72, 20);
+            DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 40, 16);
+            DrawAt(spriteBatch, new Rectangle(672, 108, 8, 8), 40, 32);
+            DrawAt(spriteBatch, new Rectangle(672, 108, 8, 8), 56, 32);
+            DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 32, 24);
+        }
     }
 }
