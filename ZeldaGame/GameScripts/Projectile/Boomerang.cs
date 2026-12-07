@@ -1,4 +1,4 @@
-using System.Data;
+using System;
 using Microsoft.Xna.Framework;
 using MonoGameLibrary;
 using ZeldaGame.GameScripts.Tilemapping;
@@ -15,7 +15,7 @@ public class Boomerang : IProjectile
     private int stepsBeforeComingBack; // how far the boomerang flies out before turning around
     private int stepsTaken = 0;
     private bool isComingBack = false;
-    // True once the boomerang has made it back to where it was thrown from
+    private readonly Func<Vector2> returnTarget;
     public bool HasReturned { get; private set; } = false;
     public bool isHostile { get; }
     public bool hasHitEnemy = false;
@@ -25,8 +25,9 @@ public class Boomerang : IProjectile
 
     public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)boomerangSprite.Size.X, (int)boomerangSprite.Size.Y);
 
-    public Boomerang(Vector2 startPosition, Vector2 velocity, int stepsBeforeComingBack = 30, bool isHostile = false)
+    public Boomerang(Vector2 startPosition, Vector2 velocity, int stepsBeforeComingBack = 30, bool isHostile = false, Func<Vector2> returnTarget = null)
     {
+        this.returnTarget = returnTarget;
         this.startPosition = startPosition;
         this.velocity = velocity;
         this.stepsBeforeComingBack = stepsBeforeComingBack;
@@ -59,10 +60,37 @@ public class Boomerang : IProjectile
 
     public void Update(GameTime gameTime)
     {
-        if (isComingBack == true)
+        if (isComingBack)
         {
-            // Fly back the same way it came out
-            position -= velocity;
+            // Home in on the target each frame, so the return path can be diagonal
+            Vector2 target;
+            if (returnTarget != null)
+            {
+                Vector2 linkCenter = returnTarget();
+                Vector2 halfBoomerangSize = boomerangSprite.Size / 2;
+                target = linkCenter - halfBoomerangSize;
+            }
+            else
+            {
+                target = startPosition;
+            }
+
+            Vector2 toTarget = target - position;
+
+            float speed = velocity.Length();
+
+            float distanceToTarget = toTarget.Length();
+
+            if (distanceToTarget <= speed)
+            {
+                position = target;
+                HasReturned = true;
+            }
+            else
+            {
+                Vector2 directionToTarget = Vector2.Normalize(toTarget);
+                position += directionToTarget * speed;
+            }
         }
         else
         {
@@ -83,15 +111,7 @@ public class Boomerang : IProjectile
             TriggerReturn();
         }
 
-        if (isComingBack)
-        {
-            if (Vector2.Distance(position, startPosition) <= velocity.Length())
-            {
-                position = startPosition;
-                HasReturned = true;
-            }
-        }
-        else
+        if (!isComingBack)
         {
             stepsTaken++;
             if (stepsTaken >= stepsBeforeComingBack)

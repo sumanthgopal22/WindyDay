@@ -167,7 +167,8 @@ public class Player : IPlayer
         };
 
         Vector2 throwPosition = new Vector2(position.X + 13, position.Y + 16);
-        activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false);
+        activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false,
+                                        returnTarget: () => position + sprite.Size / 2);
         ProjectileSpawned?.Invoke(activeBoomerang);
         SoundManager.Instance.Play(Sfx.BoomerangThrow);
     }
