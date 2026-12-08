@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Xna.Framework;
@@ -16,7 +17,8 @@ namespace ZeldaGame.GameScripts.Tilemapping
         {
             1216, 1217, 1248, 1249, 1226, 1227, 1258, 1259,
             1224, 1225, 1256, 1257,
-            1234, 1235, 1266, 1267
+            1234, 1235, 1266, 1267,
+            1230, 1231, 1262, 1263   // trap tiles are walkable
         };
 
         public static Tilemap LoadFromFile(ContentManager content, string filename, Vector2 scale)
@@ -48,6 +50,7 @@ namespace ZeldaGame.GameScripts.Tilemapping
             tilemap.ItemSpawns.AddRange(ParseSpawns(itemsElement, "Item", (type, pos) => new ItemSpawn(type, pos)));
 
             tilemap.Doors.AddRange(ParseDoors(root.Element("Doors")));
+            tilemap.TrapDoors.AddRange(ParseTrapDoors(root.Element("TrapDoors")));
             PopulateTilesAndBlocks(tilemap, rows, columnCount);
 
             return tilemap;
@@ -136,6 +139,37 @@ namespace ZeldaGame.GameScripts.Tilemapping
             }
 
             return doors;
+        }
+
+        private static List<TrapDoor> ParseTrapDoors(XElement? trapDoorsElement)
+        {
+            var traps = new List<TrapDoor>();
+            if (trapDoorsElement is null)
+                return traps;
+
+            foreach (XElement trapElement in trapDoorsElement.Elements("TrapDoor"))
+            {
+                string tileIdsText = (string?)trapElement.Attribute("tileIds")
+                    ?? throw new InvalidDataException("TrapDoor entries must have a 'tileIds' attribute.");
+
+                int[] tileIds = tileIdsText
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => int.Parse(s, CultureInfo.InvariantCulture))
+                    .ToArray();
+
+                if (tileIds.Length == 0)
+                    throw new InvalidDataException("TrapDoor 'tileIds' must contain at least one tile ID.");
+
+                string destination = (string?)trapElement.Attribute("destination")
+                    ?? throw new InvalidDataException("TrapDoor entries must have a 'destination'.");
+
+                float arrivalX = ParseFloat(trapElement, "arrivalX");
+                float arrivalY = ParseFloat(trapElement, "arrivalY");
+
+                traps.Add(new TrapDoor(tileIds, destination, new Vector2(arrivalX, arrivalY)));
+            }
+
+            return traps;
         }
 
         private static void PopulateTilesAndBlocks(Tilemap tilemap, string[] rows, int columnCount)

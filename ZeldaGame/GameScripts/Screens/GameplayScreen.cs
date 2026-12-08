@@ -18,7 +18,7 @@ namespace ZeldaGame.GameScripts.Screens
             "levels/d01r09.xml", "levels/d01r11.xml", "levels/d01r12.xml",
             "levels/d01r13.xml", "levels/d01r14.xml", "levels/d01r15.xml",
             "levels/d01r17.xml", "levels/d01r18.xml", "levels/d01r19.xml",
-            "levels/d01r20.xml"
+            "levels/d01r20.xml", "levels/d02r01.xml"
         };
 
         private readonly Game1 game;
@@ -118,6 +118,11 @@ namespace ZeldaGame.GameScripts.Screens
 
             entities.Enemies.RemoveAll(enemy => !enemy.IsAlive);
             entities.Items.RemoveAll(item => !item.IsActive);
+
+            if (roomManager.TryTriggerTrap(game))
+            {
+                LevelFile = roomManager.CurrentRoom.LevelFile;
+            }
         }
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
@@ -163,7 +168,6 @@ namespace ZeldaGame.GameScripts.Screens
             bool drawPlayer
         )
         {
-
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
             Matrix camera = Matrix.CreateTranslation(offset.X, offset.Y + HUDHeight, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);

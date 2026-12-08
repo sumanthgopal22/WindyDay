@@ -37,4 +37,8 @@
 		<Door direction="Right" destination="levels/d01r14.xml" triggerX="832" triggerY="320" triggerWidth="64" triggerHeight="64" arrivalX="160" arrivalY="320" />
 		<Door direction="Up" destination="levels/d01r16.xml" triggerX="512" triggerY="320" triggerWidth="64" triggerHeight="64" arrivalX="128" arrivalY="416" />
 	</Doors>
+	<TrapDoors>
+		<TrapDoor tileIds="1230 1231 1262 1263" destination="levels/d02r01.xml" arrivalX="448" arrivalY="480" />
+	</TrapDoors>
+
 </Tilemap>

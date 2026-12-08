@@ -20,4 +20,10 @@ namespace ZeldaGame.GameScripts.Tilemapping
         Rectangle TriggerBounds,
         Vector2 ArrivalPosition
     );
+
+    public sealed record TrapDoor(
+        int[] TileIds,
+        string Destination,
+        Vector2 ArrivalPosition
+    );
 }
