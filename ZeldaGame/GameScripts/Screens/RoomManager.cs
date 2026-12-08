@@ -35,12 +35,14 @@ namespace ZeldaGame.GameScripts.Screens
     {
         private const float RoomTransitionDuration = 0.35f;
         private const float DoorReturnCooldownDuration = 0.75f;
+        private const float TrapCooldownDuration = 0.5f;
 
         private readonly Dictionary<string, RoomState> roomsByFile = new();
         private readonly EntitySpawner spawner;
         private string blockedDoorDestination;
         private DoorDirection? blockedDoorDirection;
         private float doorReturnCooldownRemaining;
+        private float trapCooldownRemaining;
 
         public RoomManager(EntitySpawner spawner)
         {
@@ -55,6 +57,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             ActiveTransition = null;
             ClearDoorReturnLock();
+            trapCooldownRemaining = 0f;
             roomsByFile.Clear();
             CurrentRoom = null;
         }
@@ -104,6 +107,7 @@ namespace ZeldaGame.GameScripts.Screens
         public void UpdateCooldowns(float deltaSeconds)
         {
             doorReturnCooldownRemaining = Math.Max(0f, doorReturnCooldownRemaining - deltaSeconds);
+            trapCooldownRemaining = Math.Max(0f, trapCooldownRemaining - deltaSeconds);
         }
 
         public bool TryStartTransition(Game1 game)
@@ -165,6 +169,85 @@ namespace ZeldaGame.GameScripts.Screens
                 game.Player.Position = ActiveTransition.Door.ArrivalPosition;
                 ActiveTransition = null;
             }
+        }
+
+        public bool TryTriggerTrap(Game1 game)
+        {
+            if (CurrentRoom?.Tilemap?.TrapDoors == null || trapCooldownRemaining > 0f)
+            {
+                return false;
+            }
+
+            RoomState room = CurrentRoom;
+            Point playerCenter = game.Player.BoundingBox.Center;
+
+            int col = (int)(playerCenter.X / room.Tilemap.TileWidth);
+            int row = (int)(playerCenter.Y / room.Tilemap.TileHeight);
+            if (col < 0 || row < 0 || col >= room.Tilemap.Columns || row >= room.Tilemap.Rows)
+            {
+                return false;
+            }
+
+            int currentTileId = room.Tilemap.GetTileId(col, row);
+
+            foreach (TrapDoor trap in room.Tilemap.TrapDoors)
+            {
+                if (Array.IndexOf(trap.TileIds, currentTileId) < 0)
+                {
+                    continue;
+                }
+
+                trapCooldownRemaining = TrapCooldownDuration;
+
+                RoomState destination = GetOrCreateRoom(trap.Destination);
+                ActivateRoom(destination);
+                game.Player.Position = FindSafeTrapArrival(destination, trap.ArrivalPosition);
+                game.Player.CancelMovement();
+                return true;
+            }
+
+            return false;
+        }
+
+        private Vector2 FindSafeTrapArrival(RoomState destination, Vector2 requestedArrival)
+        {
+            var tilemap = destination.Tilemap;
+            if (tilemap?.TrapDoors == null || tilemap.TrapDoors.Count == 0)
+            {
+                return requestedArrival;
+            }
+
+            var trapIds = new HashSet<int>();
+            foreach (TrapDoor t in tilemap.TrapDoors)
+            {
+                foreach (int id in t.TileIds)
+                {
+                    trapIds.Add(id);
+                }
+            }
+            if (trapIds.Count == 0)
+            {
+                return requestedArrival;
+            }
+
+            int col = (int)(requestedArrival.X / tilemap.TileWidth);
+            int row = (int)(requestedArrival.Y / tilemap.TileHeight);
+
+            for (int attempt = 0; attempt < tilemap.Rows; attempt++)
+            {
+                if (row + attempt >= tilemap.Rows)
+                {
+                    break;
+                }
+
+                int tileId = tilemap.GetTileId(col, row + attempt);
+                if (!trapIds.Contains(tileId))
+                {
+                    return new Vector2(col * tilemap.TileWidth, (row + attempt) * tilemap.TileHeight);
+                }
+            }
+
+            return requestedArrival;
         }
 
         public (float Progress, Vector2 SourceOffset, Vector2 DestinationOffset) GetTransitionOffsets(Vector2 screenOffset)

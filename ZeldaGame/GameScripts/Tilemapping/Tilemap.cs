@@ -15,6 +15,7 @@ namespace ZeldaGame.GameScripts.Tilemapping
         public List<EnemySpawn> EnemySpawns { get; } = new();
         public List<ItemSpawn> ItemSpawns { get; } = new();
         public List<RoomDoor> Doors { get; } = new();
+        public List<TrapDoor> TrapDoors { get; } = new();
         public bool HasEnemyConfiguration { get; internal set; }
         public bool HasItemConfiguration { get; internal set; }
 
@@ -46,6 +47,10 @@ namespace ZeldaGame.GameScripts.Tilemapping
         public NonAnimatedSprite GetTile(int index) => _tileset.GetTile(_tiles[index]);
 
         public NonAnimatedSprite GetTile(int col, int row) => GetTile(row * Columns + col);
+
+        public int GetTileId(int index) => _tiles[index];
+
+        public int GetTileId(int col, int row) => GetTileId(row * Columns + col);
 
         public TileBlock GetBlock(int index) => _blocks[index];
 
