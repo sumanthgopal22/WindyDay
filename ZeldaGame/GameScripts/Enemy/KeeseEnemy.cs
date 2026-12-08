@@ -1,15 +1,13 @@
-using System;
 using Microsoft.Xna.Framework;
-using ZeldaGame.GameScripts.Tilemapping;
 
 namespace ZeldaGame;
 
-public class KeeseEnemy : IEnemy
+// Keese has no ranged attack, it only hurts Link by flying into him.
+// Unlike the other enemies it can fly diagonally, so it keeps its own list of directions.
+public class KeeseEnemy : BaseEnemy
 {
-    private ISprite keeseSprite;
-    private Vector2 position;
-    private Vector2 previousPosition;
-    private const int SideLength = 40; // how many steps Keese flies before picking a new direction
+    private const int StepsBeforeTurning = 40;
+
     private static readonly Vector2[] FlyDirections =
     {
         new Vector2(1, 0),   // right
@@ -21,103 +19,44 @@ public class KeeseEnemy : IEnemy
         new Vector2(-1, 1),  // down-left
         new Vector2(-1, -1), // up-left
     };
-    private Vector2 direction = FlyDirections[0];
-    private int stepsTaken = 0;
-    public event Action<IProjectile> ProjectileSpawned;
-    private Random random = new Random();
-    public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)keeseSprite.Size.X, (int)keeseSprite.Size.Y);
-    public bool IsCollidable { get; set; }
-    public bool IsAlive { get; set; } = true;
-    public double Health { get; set; } = 1.0;
-    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
+    private ISprite keeseSprite;
+    private Vector2 flyDirection = FlyDirections[0];
 
-    public KeeseEnemy(Vector2 startPosition)
+    protected override ISprite Sprite
     {
-        position = startPosition;
+        get { return keeseSprite; }
     }
 
-    public void MoveRight()
+    public KeeseEnemy(Vector2 startPosition) : base(startPosition, health: 1.0)
     {
-        position.X += 1;
     }
 
-    public void MoveLeft()
-    {
-        position.X -= 1;
-    }
-
-    public void MoveUp()
-    {
-        position.Y -= 1;
-    }
-
-    public void MoveDown()
-    {
-        position.Y += 1;
-    }
-
-    public void Attack()
-    {
-        // Keese does not have a ranged attack, it only hurts Link by flying into him
-    }
-
-    public void OnCollideWithObject(ICollidable target, CollisionSide side)
-    {
-        if (target is TileBlock tile && tile.IsCollidable)
-        {
-            position = previousPosition;
-
-            direction = RandomDirection();
-            stepsTaken = 0;
-        }
-
-        if (target is IProjectile weapon && !invincibility.IsInvincible)
-        {
-            Health = Health - weapon.Damage;
-            invincibility.Start();
-            if (Health <= 0)
-            {
-                IsAlive = false;
-                IsCollidable = false;
-
-            }
-        }
-    }
-
-    private Vector2 RandomDirection()
-    {
-        return FlyDirections[random.Next(FlyDirections.Length)];
-    }
-
-    public void LoadContent()
+    public override void LoadContent()
     {
         keeseSprite = EnemySpriteFactory.Instance.CreateKeeseSprite();
     }
 
-    public void Update(GameTime gameTime)
+    protected override void UpdateBehavior(GameTime gameTime)
     {
-        invincibility.Update(gameTime);
-
-        previousPosition = position;
-        position += direction;
+        position += flyDirection;
 
         stepsTaken++;
-        if (stepsTaken >= SideLength)
+        if (stepsTaken >= StepsBeforeTurning)
         {
             stepsTaken = 0;
-            direction = RandomDirection();
+            flyDirection = RandomFlyDirection();
         }
-
-        keeseSprite.Update(gameTime);
     }
 
-    public void Draw(GameTime gameTime)
+    protected override void OnHitWall()
     {
-        // Blink while invincible after being hit
-        if (invincibility.ShouldDraw())
-        {
-            keeseSprite.Draw(gameTime, position);
-        }
+        base.OnHitWall();
+        flyDirection = RandomFlyDirection();
+    }
+
+    private Vector2 RandomFlyDirection()
+    {
+        return FlyDirections[random.Next(FlyDirections.Length)];
     }
 }

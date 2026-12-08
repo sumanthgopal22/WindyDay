@@ -158,13 +158,7 @@ public class Player : IPlayer
 
     public void BoomerangThrow()
     {
-        Vector2 velocity = finalDirection switch
-        {
-            SpriteDirection.Right => new Vector2(BoomerangSpeed, 0),
-            SpriteDirection.Down  => new Vector2(0, BoomerangSpeed),
-            SpriteDirection.Left  => new Vector2(-BoomerangSpeed, 0),
-            _                     => new Vector2(0, -BoomerangSpeed)
-        };
+        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * BoomerangSpeed;
 
         Vector2 throwPosition = new Vector2(position.X + 13, position.Y + 16);
         activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false,
@@ -177,13 +171,7 @@ public class Player : IPlayer
 
     public void FireArrow()
     {
-        Vector2 velocity = finalDirection switch
-        {
-            SpriteDirection.Right => new Vector2(ArrowSpeed, 0),
-            SpriteDirection.Down  => new Vector2(0, ArrowSpeed),
-            SpriteDirection.Left  => new Vector2(-ArrowSpeed, 0),
-            _                     => new Vector2(0, -ArrowSpeed)
-        };
+        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * ArrowSpeed;
 
         Vector2 linkCenter = position + sprite.Size / 2;
         activeArrow = new Arrow(linkCenter, velocity);

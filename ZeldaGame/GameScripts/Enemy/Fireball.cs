@@ -6,7 +6,7 @@ public class Fireball : IGameObject
 {
     private ISprite fireballSprite;
     private Vector2 position;
-    private Vector2 velocity; // how many pixels the fireball moves each frame
+    private Vector2 velocity;
     public double framesAlive;
     public event System.Action<IProjectile> ProjectileSpawned;
 

@@ -4,52 +4,50 @@ using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame;
 
-public class AquamentusEnemy : IEnemy
+public class AquamentusEnemy : BaseEnemy
 {
-    private ISprite aquamentusSprite;
-    private Vector2 position;
-    private const int SideLength = 100; // how many steps (pixels) Aquamentus moves before going opposite direction
-    private SpriteDirection direction = SpriteDirection.Right; // Aquamentus only paces left and right
-    private int stepsTaken = 0;
-    private List<Fireball> fireballs = new List<Fireball>();
+    private const int StepsBeforeTurning = 100;
     private const double SecondsBetweenAttacks = 2.0;
-    private double secondsSinceLastAttack = 0;
-    public event System.Action<IProjectile> ProjectileSpawned;
-    public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)aquamentusSprite.Size.X, (int)aquamentusSprite.Size.Y);
-    public bool IsCollidable { get; set; }
-    public bool IsAlive { get; set; } = true;
-    public double Health { get; set; } = 6.0;
-    private InvincibilityTimer invincibility = new InvincibilityTimer();
+    private const int FireballLifetimeFrames = 500;
 
+    private ISprite aquamentusSprite;
+    private List<Fireball> fireballs = new List<Fireball>();
 
-    public AquamentusEnemy(Vector2 startPosition)
+    protected override ISprite Sprite
     {
-        position = startPosition;
-    }
-    public void MoveRight()
-    {
-        position.X += 1;
+        get { return aquamentusSprite; }
     }
 
-    public void MoveLeft()
+    protected override bool CanBeKnockedBack
     {
-        position.X -= 1;
+        get { return false; }
     }
 
-    public void MoveUp()
+    public AquamentusEnemy(Vector2 startPosition) : base(startPosition, health: 6.0)
     {
     }
 
-    public void MoveDown()
+    public override void LoadContent()
+    {
+        aquamentusSprite = EnemySpriteFactory.Instance.CreateAquamentusSprite();
+    }
+
+    public override void MoveUp()
     {
     }
 
-    // Shoots three fireballs to the left: one angled up, one straight, and one angled down
-    public void Attack()
+    public override void MoveDown()
+    {
+    }
+
+    protected override void OnHitWall()
+    {
+    }
+
+    public override void Attack()
     {
         Vector2 mouthPosition = new Vector2(position.X, position.Y + 20);
 
-        // Adding 3 fireballs like the game
         Vector2 upAndLeft = new Vector2(-2, -1);
         Vector2 straightLeft = new Vector2(-2, 0);
         Vector2 downAndLeft = new Vector2(-2, 1);
@@ -59,58 +57,31 @@ public class AquamentusEnemy : IEnemy
         fireballs.Add(new Fireball(mouthPosition, downAndLeft));
     }
 
-    public void OnCollideWithObject(ICollidable target, CollisionSide side)
+    protected override void UpdateBehavior(GameTime gameTime)
     {
-        if (target is IProjectile weapon && !invincibility.IsInvincible)
-        {
-            Health = Health - weapon.Damage;
-            invincibility.Start();
-            if (Health <= 0)
-            {
-                IsAlive = false;
-                IsCollidable = false;
-
-            }
-        }
-    }
-
-    public void LoadContent()
-    {
-        aquamentusSprite = EnemySpriteFactory.Instance.CreateAquamentusSprite();
-    }
-
-    public void Update(GameTime gameTime)
-    {
-        invincibility.Update(gameTime);
-
-        switch (direction)
-        {
-            case SpriteDirection.Right:
-                MoveRight();
-                break;
-            case SpriteDirection.Left:
-                MoveLeft();
-                break;
-        }
+        position += DirectionHelper.ToVector(direction);
 
         stepsTaken++;
-        if (stepsTaken >= SideLength)
+        if (stepsTaken >= StepsBeforeTurning)
         {
             stepsTaken = 0;
-            direction = direction == SpriteDirection.Right ? SpriteDirection.Left : SpriteDirection.Right;
+            TurnAround();
         }
 
-        // Attack every few seconds
-        secondsSinceLastAttack += gameTime.ElapsedGameTime.TotalSeconds;
-        if (secondsSinceLastAttack >= SecondsBetweenAttacks)
-        {
-            secondsSinceLastAttack = 0;
-            Attack();
-        }
-
+        AttackEvery(SecondsBetweenAttacks, gameTime);
         UpdateFireballs(gameTime);
+    }
 
-        aquamentusSprite.Update(gameTime);
+    private void TurnAround()
+    {
+        if (direction == SpriteDirection.Right)
+        {
+            direction = SpriteDirection.Left;
+        }
+        else
+        {
+            direction = SpriteDirection.Right;
+        }
     }
 
     private void UpdateFireballs(GameTime gameTime)
@@ -121,20 +92,16 @@ public class AquamentusEnemy : IEnemy
             Fireball fireball = fireballs[i];
             fireball.Update(gameTime);
 
-            if (fireball.elapsedFramesFireball() > 500)
+            if (fireball.elapsedFramesFireball() > FireballLifetimeFrames)
             {
                 fireballs.RemoveAt(i);
             }
         }
     }
 
-    public void Draw(GameTime gameTime)
+    public override void Draw(GameTime gameTime)
     {
-        // Blink while invincible after being hit
-        if (invincibility.ShouldDraw())
-        {
-            aquamentusSprite.Draw(gameTime, position);
-        }
+        base.Draw(gameTime);
 
         foreach (Fireball fireball in fireballs)
         {
