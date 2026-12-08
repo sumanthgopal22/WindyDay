@@ -127,8 +127,20 @@ namespace ZeldaGame.GameScripts.Screens
         {
             return spawn.Type.ToLowerInvariant() switch
             {
-                "key" => new NormalKeyItem(ItemSpriteFactory.Instance.CreateNormalKeySprite(), spawn.Position),
+                "bluecandle" => new BlueCandleItem(ItemSpriteFactory.Instance.CreateBlueCandleSprite(), spawn.Position),
+                "bluepotion" => new BluePotionItem(ItemSpriteFactory.Instance.CreateBluePotionSprite(), spawn.Position),
+                "bomb" => new BombItem(ItemSpriteFactory.Instance.CreateBombSprite(), spawn.Position),
+                "bow" => new BowItem(ItemSpriteFactory.Instance.CreateBowSprite(), spawn.Position),
+                "clock" => new ClockItem(ItemSpriteFactory.Instance.CreateClockSprite(), spawn.Position),
                 "compass" => new CompassItem(ItemSpriteFactory.Instance.CreateCompassSprite(), spawn.Position),
+                "fairy" => new FairyItem(ItemSpriteFactory.Instance.CreateFairySprite(), spawn.Position),
+                "heartcontainer" => new HeartContainerItem(ItemSpriteFactory.Instance.CreateHeartContainerSprite(), spawn.Position),
+                "heart" => new HeartItem(ItemSpriteFactory.Instance.CreateHeartSprite(), spawn.Position),
+                "map" => new MapItem(ItemSpriteFactory.Instance.CreateMapSprite(), spawn.Position),
+                "key" => new NormalKeyItem(ItemSpriteFactory.Instance.CreateNormalKeySprite(), spawn.Position),
+                "rupee" => new RupeeItem(ItemSpriteFactory.Instance.CreateRupeeSprite(), spawn.Position),
+                "triforce" or "triforceshard" => new TriforceShardItem(ItemSpriteFactory.Instance.CreateTriforceShardSprite(), spawn.Position),
+                "arrow" or "woodenarrow" => new WoodenArrowItem(ItemSpriteFactory.Instance.CreateWoodenArrowSprite(), spawn.Position),
                 "boomerang" => new WoodenBoomerangItem(ItemSpriteFactory.Instance.CreateWoodenBoomerangSprite(), spawn.Position),
                 _ => throw new InvalidOperationException($"Unknown item type '{spawn.Type}' in room '{levelFile}'.")
             };

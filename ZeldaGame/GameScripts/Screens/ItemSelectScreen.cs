@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,6 +15,10 @@ namespace ZeldaGame.GameScripts.Screens
         private HUD hud;
 
         private const float Scale = 4f;
+        private const int GridColumns = 4;
+        private const int GridRows = 2;
+        private const int SlotSpacingX = 24;
+        private const int SlotSpacingY = 16;
 
         // Background Template Source Rectangles
         private readonly Rectangle topInventoryTemplate = new Rectangle(1, 11, 256, 88);
@@ -27,18 +32,37 @@ namespace ZeldaGame.GameScripts.Screens
         private readonly Rectangle compassIconMask = new Rectangle(40, 152, 16, 16);
         private readonly Rectangle dungeonMapGridMask = new Rectangle(128, 96, 64, 64);
 
-        // Item & UI Sprite Source Rectangles
+        // Item & UI Sprite Source Rectangles (verify newly added X values against HUDandPause.png if any look shifted by 1-2px)
         private readonly Rectangle boomerang = new Rectangle(584, 137, 8, 16);
         private readonly Rectangle bomb = new Rectangle(604, 137, 8, 16);
+        private readonly Rectangle woodenArrow = new Rectangle(615, 137, 8, 16);
+        private readonly Rectangle bow = new Rectangle(633, 137, 8, 16);
+        private readonly Rectangle blueCandle = new Rectangle(644, 137, 8, 16);
+        private readonly Rectangle bluePotion = new Rectangle(695, 137, 8, 16);
         private readonly Rectangle mapItem = new Rectangle(601, 156, 8, 16);
+        private readonly Rectangle compassItem = new Rectangle(612, 156, 15, 16);
         private readonly Rectangle selectionCursor = new Rectangle(519, 137, 16, 16);
 
-        // Destination Positions
-        private readonly Vector2 equippedItemPos = new Vector2(68, 48);
-        private readonly Vector2 slot0ItemPos = new Vector2(132, 48);
-        private readonly Vector2 slot1ItemPos = new Vector2(156, 48);
-        private readonly Vector2 cursorPos = new Vector2(128, 48);
+        // Native Destination Positions (16x16 slot origins)
+        private readonly Vector2 equippedSlotOrigin = new Vector2(64, 48);
+        private readonly Vector2 gridOrigin = new Vector2(128, 48);
         private readonly Vector2 mapItemPos = new Vector2(44, 112);
+        private readonly Vector2 compassItemPos = new Vector2(40, 152);
+
+        // Authentic NES 4x2 grid layout (Blue Potion in Row 1, Col 2)
+        private readonly EquippableItem[] gridSlots =
+        {
+            EquippableItem.Boomerang,
+            EquippableItem.Bomb,
+            EquippableItem.Bow,
+            EquippableItem.BlueCandle,
+            EquippableItem.None,
+            EquippableItem.None,
+            EquippableItem.BluePotion,
+            EquippableItem.None
+        };
+
+        private int selectedSlotIndex = -1;
 
         // Where the inventory sits on screen
         private sealed class InventoryState
@@ -72,9 +96,135 @@ namespace ZeldaGame.GameScripts.Screens
             this.game = game;
         }
 
-        public void Open() => StartTransition(OpenState);
+        public void Open()
+        {
+            SyncCursorToEquipped();
+            StartTransition(OpenState);
+        }
 
         public void Close() => StartTransition(ClosedState);
+
+        public void MoveCursorLeft() => MoveCursorHorizontal(-1);
+
+        public void MoveCursorRight() => MoveCursorHorizontal(1);
+
+        public void MoveCursorUp() => MoveCursorVertical();
+
+        public void MoveCursorDown() => MoveCursorVertical();
+
+        private void SyncCursorToEquipped()
+        {
+            PlayerInventory inventory = game.Player.Inventory;
+
+            if (inventory.EquippedItem != EquippableItem.None)
+            {
+                int equippedIndex = Array.IndexOf(gridSlots, inventory.EquippedItem);
+                if (equippedIndex >= 0 && IsSlotAvailable(equippedIndex))
+                {
+                    selectedSlotIndex = equippedIndex;
+                    return;
+                }
+            }
+
+            // Fall back to the first owned item if nothing is equipped
+            for (int i = 0; i < gridSlots.Length; i++)
+            {
+                if (IsSlotAvailable(i))
+                {
+                    selectedSlotIndex = i;
+                    inventory.TryEquip(gridSlots[i]);
+                    return;
+                }
+            }
+
+            selectedSlotIndex = -1;
+        }
+
+        private void MoveCursorHorizontal(int direction)
+        {
+            if (selectedSlotIndex < 0)
+            {
+                SyncCursorToEquipped();
+                return;
+            }
+
+            for (int offset = 1; offset <= gridSlots.Length; offset++)
+            {
+                int candidate = (selectedSlotIndex + direction * offset + gridSlots.Length) % gridSlots.Length;
+                if (IsSlotAvailable(candidate))
+                {
+                    SelectSlot(candidate);
+                    return;
+                }
+            }
+        }
+
+        private void MoveCursorVertical()
+        {
+            if (selectedSlotIndex < 0)
+            {
+                SyncCursorToEquipped();
+                return;
+            }
+
+            int currentRow = selectedSlotIndex / GridColumns;
+            int currentCol = selectedSlotIndex % GridColumns;
+            int targetRow = (currentRow + 1) % GridRows;
+
+            int directCandidate = targetRow * GridColumns + currentCol;
+            if (IsSlotAvailable(directCandidate))
+            {
+                SelectSlot(directCandidate);
+                return;
+            }
+
+            // If the slot directly above/below is empty, snap to the nearest owned item on that row
+            int bestCandidate = -1;
+            int bestDistance = int.MaxValue;
+
+            for (int col = 0; col < GridColumns; col++)
+            {
+                int candidate = targetRow * GridColumns + col;
+                if (!IsSlotAvailable(candidate))
+                {
+                    continue;
+                }
+
+                int distance = Math.Abs(col - currentCol);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestCandidate = candidate;
+                }
+            }
+
+            if (bestCandidate >= 0)
+            {
+                SelectSlot(bestCandidate);
+            }
+        }
+
+        private void SelectSlot(int slotIndex)
+        {
+            selectedSlotIndex = slotIndex;
+            game.Player.Inventory.TryEquip(gridSlots[slotIndex]);
+        }
+
+        private bool IsSlotAvailable(int slotIndex)
+        {
+            EquippableItem item = gridSlots[slotIndex];
+            return item != EquippableItem.None && game.Player.Inventory.IsItemAvailable(item);
+        }
+
+        private Vector2 GetSlotOrigin(int slotIndex)
+        {
+            int col = slotIndex % GridColumns;
+            int row = slotIndex / GridColumns;
+            return new Vector2(
+                gridOrigin.X + col * SlotSpacingX,
+                gridOrigin.Y + row * SlotSpacingY
+            );
+        }
 
         private void StartTransition(InventoryState destination)
         {
@@ -111,7 +261,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             Texture2D rawSheet = content.Load<Texture2D>("spritesheets/HUDandPause");
             background = new Texture2D(device, 1, 1);
-            background.SetData(new[] {Color.Black});
+            background.SetData(new[] { Color.Black });
 
             // Strip the gray icon background from the sprite sheet
             // so items and the selection cursor have transparent backgrounds
@@ -132,7 +282,7 @@ namespace ZeldaGame.GameScripts.Screens
 
             pixel = new Texture2D(device, 1, 1);
             pixel.SetData(new[] { Color.White });
-            hud = new HUD();
+            hud = new HUD(game.Player);
             hud.LoadContent(device);
         }
 
@@ -146,12 +296,7 @@ namespace ZeldaGame.GameScripts.Screens
                     inventoryState = transition.Destination;
                     transition = null;
                 }
-
-                // No cursor input while sliding
-                return;
             }
-
-            // Inventory cursor movement and item selection logic will go here later
         }
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
@@ -169,12 +314,19 @@ namespace ZeldaGame.GameScripts.Screens
             Matrix camera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
             DrawInventory(spriteBatch);
-            spriteBatch.Draw(background, new Rectangle(0, Game1.GameHeight, Game1.GameWidth, 256), Color.White);
+            spriteBatch.End();
+
+            // Draw the HUD attached to the bottom of the inventory (slides from Y=0 to Y=GameHeight)
+            Matrix hudCamera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y + Game1.GameHeight, 0f) * scale;
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudCamera);
+            hud.Draw(spriteBatch);
             spriteBatch.End();
         }
 
         private void DrawInventory(SpriteBatch spriteBatch)
         {
+            PlayerInventory inventory = game.Player.Inventory;
+
             // Draw the black backdrop across the screen
             DrawRect(spriteBatch, new Rectangle(0, 0, 256, 176), Color.Black);
 
@@ -193,46 +345,134 @@ namespace ZeldaGame.GameScripts.Screens
             Color parchmentOrange = new Color(252, 152, 56);
             DrawRect(spriteBatch, dungeonMapGridMask, parchmentOrange);
 
-            // Draw the placeholder items and selection cursor
-            DrawSprite(spriteBatch, boomerang, equippedItemPos); // Equipped in B slot
-            DrawSprite(spriteBatch, boomerang, slot0ItemPos);    // Inventory slot 1
-            DrawSprite(spriteBatch, bomb, slot1ItemPos);         // Inventory slot 2
-            DrawSprite(spriteBatch, selectionCursor, cursorPos); // Red corner brackets
-            DrawSprite(spriteBatch, mapItem, mapItemPos);        // Map item
+            // Draw the currently equipped B-button item
+            if (inventory.EquippedItem != EquippableItem.None && inventory.IsItemAvailable(inventory.EquippedItem))
+            {
+                DrawEquippableItem(spriteBatch, inventory.EquippedItem, equippedSlotOrigin, inventory);
+            }
 
-            // Draw the dungeon room layout centered on the parchment
-            DrawDungeonMinimap(spriteBatch);
+            // Draw collected items in the 4x2 inventory grid
+            for (int i = 0; i < gridSlots.Length; i++)
+            {
+                EquippableItem slotItem = gridSlots[i];
+                if (slotItem == EquippableItem.None)
+                {
+                    continue;
+                }
+
+                Vector2 slotOrigin = GetSlotOrigin(i);
+
+                if (slotItem == EquippableItem.Bow)
+                {
+                    DrawBowSlot(spriteBatch, slotOrigin, inventory);
+                }
+                else if (inventory.IsItemAvailable(slotItem))
+                {
+                    DrawEquippableItem(spriteBatch, slotItem, slotOrigin, inventory);
+                }
+            }
+
+            // Draw the red selection cursor around the active owned slot
+            if (selectedSlotIndex >= 0 && IsSlotAvailable(selectedSlotIndex))
+            {
+                DrawSprite(spriteBatch, selectionCursor, GetSlotOrigin(selectedSlotIndex));
+            }
+
+            // Draw dungeon passive items
+            if (inventory.HasMap)
+            {
+                DrawSprite(spriteBatch, mapItem, mapItemPos);
+            }
+
+            if (inventory.HasCompass)
+            {
+                DrawSprite(spriteBatch, compassItem, compassItemPos);
+            }
+
+            // Draw the dungeon room layout and compass marker on the parchment
+            DrawDungeonMinimap(spriteBatch, inventory.HasMap, inventory.HasCompass);
         }
 
-        private void DrawDungeonMinimap(SpriteBatch spriteBatch)
+        private void DrawEquippableItem(
+            SpriteBatch spriteBatch,
+            EquippableItem item,
+            Vector2 slotOrigin,
+            PlayerInventory inventory)
+        {
+            if (item == EquippableItem.Bow)
+            {
+                DrawBowSlot(spriteBatch, slotOrigin, inventory);
+                return;
+            }
+
+            Rectangle? sourceRect = item switch
+            {
+                EquippableItem.Boomerang => boomerang,
+                EquippableItem.Bomb => bomb,
+                EquippableItem.BlueCandle => blueCandle,
+                EquippableItem.BluePotion => bluePotion,
+                _ => null
+            };
+
+            if (sourceRect.HasValue)
+            {
+                // Offset by +4 native X to center an 8x16 sprite inside a 16x16 slot
+                DrawSprite(spriteBatch, sourceRect.Value, slotOrigin + new Vector2(4, 0));
+            }
+        }
+
+        private void DrawBowSlot(SpriteBatch spriteBatch, Vector2 slotOrigin, PlayerInventory inventory)
+        {
+            if (inventory.HasArrow && inventory.HasBow)
+            {
+                DrawSprite(spriteBatch, woodenArrow, slotOrigin);
+                DrawSprite(spriteBatch, bow, slotOrigin + new Vector2(8, 0));
+            }
+            else if (inventory.HasBow)
+            {
+                DrawSprite(spriteBatch, bow, slotOrigin + new Vector2(4, 0));
+            }
+            else if (inventory.HasArrow)
+            {
+                DrawSprite(spriteBatch, woodenArrow, slotOrigin + new Vector2(4, 0));
+            }
+        }
+
+        private void DrawDungeonMinimap(SpriteBatch spriteBatch, bool hasMap, bool hasCompass)
         {
             const int offsetX = 6;
             const int offsetY = 3;
 
-            Point[] rooms = new[]
+            if (hasMap)
             {
-                new Point(144 + offsetX, 112 + offsetY), // Top room (green marker)
-                new Point(144 + offsetX, 120 + offsetY),
-                new Point(128 + offsetX, 128 + offsetY), new Point(136 + offsetX, 128 + offsetY), new Point(144 + offsetX, 128 + offsetY),
-                new Point(152 + offsetX, 128 + offsetY), new Point(160 + offsetX, 128 + offsetY), new Point(160 + offsetX, 120 + offsetY),
-                new Point(136 + offsetX, 136 + offsetY), new Point(144 + offsetX, 136 + offsetY),
-                new Point(144 + offsetX, 144 + offsetY),
-                new Point(136 + offsetX, 152 + offsetY), new Point(144 + offsetX, 152 + offsetY), new Point(152 + offsetX, 152 + offsetY)
-            };
+                Point[] rooms = new[]
+                {
+                    new Point(144 + offsetX, 112 + offsetY), // Top room (green marker)
+                    new Point(144 + offsetX, 120 + offsetY),
+                    new Point(128 + offsetX, 128 + offsetY), new Point(136 + offsetX, 128 + offsetY), new Point(144 + offsetX, 128 + offsetY),
+                    new Point(152 + offsetX, 128 + offsetY), new Point(160 + offsetX, 128 + offsetY), new Point(160 + offsetX, 120 + offsetY),
+                    new Point(136 + offsetX, 136 + offsetY), new Point(144 + offsetX, 136 + offsetY),
+                    new Point(144 + offsetX, 144 + offsetY),
+                    new Point(136 + offsetX, 152 + offsetY), new Point(144 + offsetX, 152 + offsetY), new Point(152 + offsetX, 152 + offsetY)
+                };
 
-            foreach (Point room in rooms)
-            {
-                DrawRect(spriteBatch, new Rectangle(room.X, room.Y, 7, 7), Color.Black);
+                foreach (Point room in rooms)
+                {
+                    DrawRect(spriteBatch, new Rectangle(room.X, room.Y, 7, 7), Color.Black);
+                }
+
+                // Connect horizontal/vertical hallways between rooms
+                DrawRect(spriteBatch, new Rectangle(135 + offsetX, 131 + offsetY, 26, 2), Color.Black); // Main horizontal corridor
+                DrawRect(spriteBatch, new Rectangle(147 + offsetX, 119 + offsetY, 2, 34), Color.Black); // Main vertical spine
+                DrawRect(spriteBatch, new Rectangle(163 + offsetX, 127 + offsetY, 2, 2), Color.Black);  // Right branch connector
+                DrawRect(spriteBatch, new Rectangle(143 + offsetX, 155 + offsetY, 10, 2), Color.Black); // Bottom entrance connectors
             }
 
-            // Connect horizontal/vertical hallways between rooms
-            DrawRect(spriteBatch, new Rectangle(135 + offsetX, 131 + offsetY, 26, 2), Color.Black); // Main horizontal corridor
-            DrawRect(spriteBatch, new Rectangle(147 + offsetX, 119 + offsetY, 2, 34), Color.Black); // Main vertical spine
-            DrawRect(spriteBatch, new Rectangle(163 + offsetX, 127 + offsetY, 2, 2), Color.Black);  // Right branch connector
-            DrawRect(spriteBatch, new Rectangle(143 + offsetX, 155 + offsetY, 10, 2), Color.Black); // Bottom entrance connectors
-
-            // Green marker in the top room
-            DrawRect(spriteBatch, new Rectangle(146 + offsetX, 114 + offsetY, 3, 3), new Color(0, 168, 0));
+            // Green marker in the top room (shown when Link has the Compass)
+            if (hasCompass)
+            {
+                DrawRect(spriteBatch, new Rectangle(146 + offsetX, 114 + offsetY, 3, 3), new Color(0, 168, 0));
+            }
         }
 
         private void DrawSprite(SpriteBatch spriteBatch, Rectangle sourceRect, Vector2 nativePosition)

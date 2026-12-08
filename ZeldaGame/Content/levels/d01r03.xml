@@ -26,7 +26,18 @@
 		0672 0673 0674 0675 0676 0677 0678 0679 0680 0681 0682 0683 0684 0685 1192 1193 1194 1195 0690 0691 0692 0693 0694 0695 0696 0697 0698 0699 0700 0701 0702 0703
 	</Tiles>
 	<Enemies />
-	<Items />
+	<Items>
+		<Item type="Boomerang" x="256" y="256" />
+		<Item type="Bomb" x="368" y="256" />
+		<Item type="Bow" x="480" y="256" />
+		<Item type="Arrow" x="592" y="256" />
+		<Item type="BlueCandle" x="704" y="256" />
+		<Item type="BluePotion" x="256" y="384" />
+		<Item type="Map" x="368" y="384" />
+		<Item type="Compass" x="480" y="384" />
+		<Item type="Rupee" x="592" y="384" />
+		<Item type="Key" x="704" y="384" />
+	</Items>
 	<Doors>
 		<Door direction="Left" destination="levels/d01r04.xml" triggerX="128" triggerY="320" triggerWidth="64" triggerHeight="64" arrivalX="800" arrivalY="320" />
 		<Door direction="Right" destination="levels/d01r05.xml" triggerX="832" triggerY="320" triggerWidth="64" triggerHeight="64" arrivalX="160" arrivalY="320" />
