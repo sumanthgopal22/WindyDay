@@ -17,6 +17,13 @@ public class Sword : IProjectile
     public double Damage { get { return damage; } }
     public bool isHostile { get { return false; } }
 
+    // Link's own weapon, so it never hits Link
+    public bool CanBeBlockedByShield { get { return false; } }
+    public bool HasHitPlayer { get { return false; } }
+    public void OnHitPlayer()
+    {
+    }
+
     public bool IsActive { get { return link.IsSwingingSword; } }
 
     public Rectangle BoundingBox { get { return hitbox; } }

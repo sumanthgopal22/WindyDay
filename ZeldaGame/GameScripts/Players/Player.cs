@@ -32,6 +32,25 @@ public class Player : IPlayer
     ? new Rectangle((int)position.X, (int)position.Y, (int)sprite.Size.X, (int)sprite.Size.Y)
     : Rectangle.Empty;
 
+    // A smaller hitbox used only for walls and blocks, so Link doesn't snag on corners.
+    private const int WallHitboxSideTrim = 8;
+
+    public Rectangle WallBoundingBox
+    {
+        get
+        {
+            Rectangle fullBox = BoundingBox;
+            int halfHeight = fullBox.Height / 2;
+
+            int left = fullBox.X + WallHitboxSideTrim;
+            int top = fullBox.Y + halfHeight;
+            int width = fullBox.Width - WallHitboxSideTrim * 2;
+            int height = fullBox.Height - halfHeight;
+
+            return new Rectangle(left, top, width, height);
+        }
+    }
+
     public Vector2 Position
     {
         get => position;
@@ -281,6 +300,49 @@ public class Player : IPlayer
             return;
         }
 
+        TakeDamage();
+    }
+
+    public void OnHitByProjectile(IProjectile projectile)
+    {
+        // While flashing after a hit, Link can't be hurt, so projectiles pass through him
+        if (IsDamaged || IsDead)
+        {
+            return;
+        }
+
+        projectile.OnHitPlayer();
+
+        if (projectile.CanBeBlockedByShield && IsShieldFacing(projectile))
+        {
+            SoundManager.Instance.Play(Sfx.ShieldDeflect);
+            return;
+        }
+
+        TakeDamage();
+    }
+
+    // Like the original, the shield only blocks when Link is facing the attack
+    // and isn't busy swinging his sword or using an item
+    private bool IsShieldFacing(IProjectile projectile)
+    {
+        if (IsSwingingSword || IsUsingItem)
+        {
+            return false;
+        }
+
+        Vector2 linkCenter = BoundingBox.Center.ToVector2();
+        Vector2 projectileCenter = projectile.BoundingBox.Center.ToVector2();
+
+        // Which side of Link the projectile is on
+        Vector2 towardProjectile = projectileCenter - linkCenter;
+        SpriteDirection sideOfLink = DirectionHelper.FromVector(towardProjectile);
+
+        return sideOfLink == finalDirection;
+    }
+
+    private void TakeDamage()
+    {
         Health--;
         if (Health <= 0)
         {

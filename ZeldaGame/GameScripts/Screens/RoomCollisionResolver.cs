@@ -42,7 +42,7 @@ namespace ZeldaGame.GameScripts.Screens
 
             foreach (TileBlock block in room.Tilemap.Blocks)
             {
-                if (CollisionDetector.CheckCollision(game.Player, block, out CollisionSide side, out Rectangle overlap))
+                if (CollisionDetector.CheckCollision(game.Player.WallBoundingBox, block.BoundingBox, out CollisionSide side, out Rectangle overlap))
                 {
                     PlayerBlockCollisionHandler.Handle(game.Player, block, side, overlap);
                 }
@@ -56,6 +56,19 @@ namespace ZeldaGame.GameScripts.Screens
                     {
                         ItemBlockCollisionHandler.Handle(item, block, side, overlap);
                     }
+                }
+            }
+
+            foreach (IProjectile projectile in entities.Projectiles)
+            {
+                if (!projectile.isHostile)
+                {
+                    continue;
+                }
+
+                if (CollisionDetector.CheckCollision(game.Player, projectile, out _, out _))
+                {
+                    PlayerProjectileCollisionHandler.Handle(game.Player, projectile);
                 }
             }
 

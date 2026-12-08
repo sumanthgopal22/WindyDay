@@ -13,9 +13,14 @@ public class GelEnemy : BaseEnemy
         get { return gelSprite; }
     }
 
+    protected override bool BoomerangDoesDamage
+    {
+        get { return true; }
+    }
+
     public GelEnemy(Vector2 startPosition) : base(startPosition, health: 1.0)
     {
-        IsCollidable = true;
+        // Nothing needed here
     }
 
     public override void LoadContent()

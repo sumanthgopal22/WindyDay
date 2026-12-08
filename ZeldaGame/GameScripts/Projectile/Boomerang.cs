@@ -23,6 +23,17 @@ public class Boomerang : IProjectile
     public const double damage = 1.0;
     public double Damage { get{ return damage; } }
 
+    // Goriya's boomerang can be blocked by Link's shield
+    public bool CanBeBlockedByShield { get { return true; } }
+    public bool HasHitPlayer { get; private set; } = false;
+
+    // Whether it hits Link or his shield, the boomerang turns around and heads home
+    public void OnHitPlayer()
+    {
+        HasHitPlayer = true;
+        TriggerReturn();
+    }
+
     public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)boomerangSprite.Size.X, (int)boomerangSprite.Size.Y);
 
     public Boomerang(Vector2 startPosition, Vector2 velocity, int stepsBeforeComingBack = 30, bool isHostile = false, Func<Vector2> returnTarget = null)

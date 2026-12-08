@@ -35,7 +35,6 @@ public class GoriyaEnemy : BaseEnemy
         }
     }
 
-    // Throws a boomerang in the direction Goriya is facing
     public override void Attack()
     {
         Vector2 velocity = DirectionHelper.ToVector(direction) * BoomerangSpeed;

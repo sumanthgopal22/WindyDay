@@ -28,6 +28,11 @@ public class KeeseEnemy : BaseEnemy
         get { return keeseSprite; }
     }
 
+    protected override bool BoomerangDoesDamage
+    {
+        get { return true; }
+    }
+
     public KeeseEnemy(Vector2 startPosition) : base(startPosition, health: 1.0)
     {
     }

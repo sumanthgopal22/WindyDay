@@ -6,7 +6,7 @@ using ZeldaGame.GameScripts.Tilemapping;
 namespace ZeldaGame;
 
 // Everything all enemies have in common: health, taking damage, blinking,
-// knockback, bouncing off walls, and drawing.
+// knockback, being stunned, bouncing off walls, and drawing.
 public abstract class BaseEnemy : IEnemy
 {
     protected Vector2 position;
@@ -17,10 +17,11 @@ public abstract class BaseEnemy : IEnemy
 
     private InvincibilityTimer invincibility = new InvincibilityTimer();
     private Knockback knockback = new Knockback();
+    private StunTimer stun = new StunTimer();
     private double secondsSinceLastAttack = 0;
 
     public event Action<IProjectile> ProjectileSpawned;
-    public bool IsCollidable { get; set; }
+    public bool IsCollidable { get; set; } = true;
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; }
 
@@ -52,6 +53,13 @@ public abstract class BaseEnemy : IEnemy
         get { return true; }
     }
 
+    // Like the original, the boomerang only stuns most enemies.
+    // Weak enemies (Keese and Gel) override this to take damage from it instead.
+    protected virtual bool BoomerangDoesDamage
+    {
+        get { return false; }
+    }
+
     public virtual void Attack()
     {
         // Most enemies only hurt Link by touching him
@@ -68,32 +76,6 @@ public abstract class BaseEnemy : IEnemy
 
     // ---- Shared behavior ----
 
-    public virtual void MoveRight()
-    {
-        Move(SpriteDirection.Right);
-    }
-
-    public virtual void MoveLeft()
-    {
-        Move(SpriteDirection.Left);
-    }
-
-    public virtual void MoveUp()
-    {
-        Move(SpriteDirection.Up);
-    }
-
-    public virtual void MoveDown()
-    {
-        Move(SpriteDirection.Down);
-    }
-
-    private void Move(SpriteDirection moveDirection)
-    {
-        direction = moveDirection;
-        position += DirectionHelper.ToVector(moveDirection);
-    }
-
     public void OnCollideWithObject(ICollidable target, CollisionSide side)
     {
         if (target is TileBlock tile && tile.IsCollidable)
@@ -101,9 +83,19 @@ public abstract class BaseEnemy : IEnemy
             OnHitWall();
         }
 
-        if (target is IProjectile weapon && !weapon.isHostile && !invincibility.IsInvincible)
+        if (target is IProjectile weapon && !weapon.isHostile)
         {
-            TakeDamage(weapon);
+            bool weaponIsBoomerang = weapon is Boomerang;
+
+            if (weaponIsBoomerang && !BoomerangDoesDamage)
+            {
+                // Freeze in place for a moment. No damage, no blinking, no knockback.
+                stun.Start();
+            }
+            else if (!invincibility.IsInvincible)
+            {
+                TakeDamage(weapon);
+            }
         }
     }
 
@@ -127,18 +119,24 @@ public abstract class BaseEnemy : IEnemy
     public void Update(GameTime gameTime)
     {
         invincibility.Update(gameTime);
+        stun.Update(gameTime);
         previousPosition = position;
 
-        // While being knocked back, the enemy only slides and does nothing else
         if (knockback.IsActive)
         {
+            // While being knocked back, the enemy only slides and does nothing else
             position += knockback.Update();
+        }
+        else if (stun.IsStunned)
+        {
+            // While stunned, the enemy doesn't move or attack
         }
         else
         {
             UpdateBehavior(gameTime);
         }
 
+        // Keeps animating even while stunned or knocked back
         Sprite.Update(gameTime);
     }
 
