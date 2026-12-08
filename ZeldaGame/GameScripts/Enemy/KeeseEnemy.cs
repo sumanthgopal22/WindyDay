@@ -29,6 +29,7 @@ public class KeeseEnemy : IEnemy
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 1.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
 
     public KeeseEnemy(Vector2 startPosition)
@@ -71,9 +72,10 @@ public class KeeseEnemy : IEnemy
             stepsTaken = 0;
         }
 
-        if (target is IProjectile weapon)
+        if (target is IProjectile weapon && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -95,6 +97,8 @@ public class KeeseEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         previousPosition = position;
         position += direction;
 
@@ -110,6 +114,10 @@ public class KeeseEnemy : IEnemy
 
     public void Draw(GameTime gameTime)
     {
-        keeseSprite.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            keeseSprite.Draw(gameTime, position);
+        }
     }
 }

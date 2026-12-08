@@ -114,7 +114,27 @@ namespace ZeldaGame.GameScripts.Screens
                 }
             }
 
+            for (int i = entities.DeathEffects.Count - 1; i >= 0; i--)
+            {
+                EnemyDeathEffect deathEffect = entities.DeathEffects[i];
+                deathEffect.Update(gameTime);
+                if (deathEffect.IsFinished)
+                {
+                    entities.DeathEffects.RemoveAt(i);
+                }
+            }
+
             collisionResolver.Resolve(game, currentRoom);
+
+            // Does the 'poof' effect when a enemy dies
+            foreach (IEnemy enemy in entities.Enemies)
+            {
+                if (!enemy.IsAlive)
+                {
+                    Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
+                    entities.DeathEffects.Add(new EnemyDeathEffect(enemyCenter));
+                }
+            }
 
             entities.Enemies.RemoveAll(enemy => !enemy.IsAlive);
             entities.Items.RemoveAll(item => !item.IsActive);
@@ -175,6 +195,11 @@ namespace ZeldaGame.GameScripts.Screens
             foreach (IEnemy enemy in room.Entities.Enemies)
             {
                 enemy.Draw(gameTime);
+            }
+
+            foreach (EnemyDeathEffect deathEffect in room.Entities.DeathEffects)
+            {
+                deathEffect.Draw(gameTime);
             }
 
             foreach (IItem item in room.Entities.Items)

@@ -25,6 +25,7 @@ public class GoriyaEnemy : IEnemy
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 3.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
     public GoriyaEnemy(Vector2 startPosition)
     {
@@ -92,9 +93,10 @@ public class GoriyaEnemy : IEnemy
             direction = RandomDirection();
             stepsTaken = 0;
         }
-        if (target is IProjectile weapon)
+        if (target is IProjectile weapon && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -120,6 +122,8 @@ public class GoriyaEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         // While the boomerang is flying, Goriya stands still and waits for it to come back
         if (boomerang != null)
         {
@@ -170,6 +174,10 @@ public class GoriyaEnemy : IEnemy
 
     public void Draw(GameTime gameTime)
     {
-        currentDrection.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            currentDrection.Draw(gameTime, position);
+        }
     }
 }

@@ -19,6 +19,7 @@ public class AquamentusEnemy : IEnemy
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 6.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
 
     public AquamentusEnemy(Vector2 startPosition)
@@ -60,9 +61,10 @@ public class AquamentusEnemy : IEnemy
 
     public void OnCollideWithObject(ICollidable target, CollisionSide side)
     {
-        if (target is IProjectile weapon)
+        if (target is IProjectile weapon && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -79,6 +81,8 @@ public class AquamentusEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         switch (direction)
         {
             case SpriteDirection.Right:
@@ -126,7 +130,11 @@ public class AquamentusEnemy : IEnemy
 
     public void Draw(GameTime gameTime)
     {
-        aquamentusSprite.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            aquamentusSprite.Draw(gameTime, position);
+        }
 
         foreach (Fireball fireball in fireballs)
         {

@@ -19,6 +19,7 @@ public class StalfosEnemy : IEnemy
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 2.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
 
     public StalfosEnemy(Vector2 startPosition)
@@ -61,9 +62,10 @@ public class StalfosEnemy : IEnemy
             stepsTaken = 0;
         }
 
-        if (target is IProjectile weapon)
+        if (target is IProjectile weapon && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -85,6 +87,8 @@ public class StalfosEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         previousPosition = position;
 
         switch (direction)
@@ -115,6 +119,10 @@ public class StalfosEnemy : IEnemy
 
     public void Draw(GameTime gameTime)
     {
-        stalfosSprite.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            stalfosSprite.Draw(gameTime, position);
+        }
     }
 }

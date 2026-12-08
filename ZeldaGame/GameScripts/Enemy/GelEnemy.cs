@@ -19,6 +19,7 @@ public class GelEnemy : IEnemy, ICollidable
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 1.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
     public GelEnemy(Vector2 startPostion)
     {
@@ -61,9 +62,10 @@ public class GelEnemy : IEnemy, ICollidable
             stepsTaken = 0;
         }
 
-        if (target is IProjectile weapon && !weapon.isHostile)
+        if (target is IProjectile weapon && !weapon.isHostile && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -85,6 +87,8 @@ public class GelEnemy : IEnemy, ICollidable
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         previousPosition = position;
 
         switch (direction)
@@ -115,7 +119,11 @@ public class GelEnemy : IEnemy, ICollidable
 
     public void Draw(GameTime gameTime)
     {
-        gelSprite.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            gelSprite.Draw(gameTime, position);
+        }
     }
 
 }

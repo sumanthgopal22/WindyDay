@@ -210,6 +210,11 @@ public class Player : IPlayer
         
         ChangeState(new AttackingLinkState(this));
         sprite.PlayAction(LinkSpriteAction.SwingSword);
+        SoundManager.Instance.Play(Sfx.SwordSlash);
+
+        // Spawn the sword's hitbox so it can damage enemies during the swing
+        Sword sword = new Sword(this, position, sprite.Size, finalDirection);
+        ProjectileSpawned?.Invoke(sword);
     }
 
     public void OnCollideWithEnemy(ICollidable target, CollisionSide side)

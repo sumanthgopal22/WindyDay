@@ -19,6 +19,7 @@ public class WallMasterEnemy : IEnemy
     public bool IsCollidable { get; set; }
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; } = 3.0;
+    private InvincibilityTimer invincibility = new InvincibilityTimer();
 
     public WallMasterEnemy(Vector2 startPosition)
     {
@@ -60,9 +61,10 @@ public class WallMasterEnemy : IEnemy
             stepsTaken = 0;
         }
 
-        if (target is IProjectile weapon)
+        if (target is IProjectile weapon && !invincibility.IsInvincible)
         {
             Health = Health - weapon.Damage;
+            invincibility.Start();
             if (Health <= 0)
             {
                 IsAlive = false;
@@ -84,6 +86,8 @@ public class WallMasterEnemy : IEnemy
 
     public void Update(GameTime gameTime)
     {
+        invincibility.Update(gameTime);
+
         previousPosition = position;
         
         switch (direction)
@@ -115,6 +119,10 @@ public class WallMasterEnemy : IEnemy
 
     public void Draw(GameTime gameTime)
     {
-        wallMasterSprite.Draw(gameTime, position);
+        // Blink while invincible after being hit
+        if (invincibility.ShouldDraw())
+        {
+            wallMasterSprite.Draw(gameTime, position);
+        }
     }
 }
