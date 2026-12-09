@@ -63,6 +63,7 @@ public class Player : IPlayer
     }
 
     private SpriteDirection finalDirection;
+    public SpriteDirection FacingDirection => finalDirection;
     private Boomerang activeBoomerang;
     private Arrow activeArrow;
     private Bomb bomb;

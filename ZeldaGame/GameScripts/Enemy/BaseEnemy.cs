@@ -24,6 +24,7 @@ public abstract class BaseEnemy : IEnemy
     public bool IsCollidable { get; set; } = true;
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; }
+    public virtual bool IsKillable => true;
 
     public Rectangle BoundingBox
     {
