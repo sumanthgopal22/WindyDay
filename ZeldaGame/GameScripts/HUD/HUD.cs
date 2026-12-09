@@ -23,9 +23,9 @@ namespace ZeldaGame
         {
             HUDsprt.LoadContent(graphicsDevice);
         }
-        public void Draw(SpriteBatch spriteBatch)
+        public void Draw(SpriteBatch spriteBatch, string currentRoomFile = null)
         {
-            HUDsprt.Draw(spriteBatch);
+            HUDsprt.Draw(spriteBatch, currentRoomFile);
         }
     }
 }
