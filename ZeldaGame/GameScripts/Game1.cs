@@ -68,14 +68,10 @@ public class Game1 : Core
         keyboardController.RegisterHeldCommand(Keys.A, new MoveLeftCommand(Player));
         keyboardController.RegisterHeldCommand(Keys.W, new MoveUpCommand(Player));
         keyboardController.RegisterHeldCommand(Keys.S, new MoveDownCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.Z, new SwingSwordCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.X, new UseEquippedItemCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.N, new SwingSwordCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.M, new UseEquippedItemCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.D1, new UseItemCommand(Player, ProjectileType.Boomerang));
-        keyboardController.RegisterPressCommand(Keys.D2, new UseItemCommand(Player, ProjectileType.Arrow));
-        keyboardController.RegisterPressCommand(Keys.D3, new UseItemCommand(Player, ProjectileType.Bomb));
-        keyboardController.RegisterPressCommand(Keys.D4, new UseItemCommand(Player, ProjectileType.Boomerang));
+        keyboardController.RegisterPressCommand(Keys.X, new SwingSwordCommand(Player));
+        keyboardController.RegisterPressCommand(Keys.Z, new UseEquippedItemCommand(Player));
+        keyboardController.RegisterPressCommand(Keys.M, new SwingSwordCommand(Player));
+        keyboardController.RegisterPressCommand(Keys.N, new UseEquippedItemCommand(Player));
 
         // Arrow key controls
         keyboardController.RegisterHeldCommand(Keys.Up, new MoveUpCommand(Player));

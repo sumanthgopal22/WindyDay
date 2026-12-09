@@ -29,7 +29,6 @@ public interface IPlayer : ICollidable
     void MoveLeft();
     void MoveUp();
     void MoveDown();
-    void UseItem(ProjectileType projectileType);
     void UseEquippedItem();
     void PickUpItem(IItem item);
     void DropHeldItem();

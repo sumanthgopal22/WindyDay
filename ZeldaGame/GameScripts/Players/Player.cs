@@ -136,30 +136,6 @@ public class Player : IPlayer
         sprite.SetDirection(finalDirection);
     }
 
-    public void UseItem(ProjectileType projectileType)
-    {
-        if (IsUsingItem || IsSwingingSword || (activeBoomerang != null && activeBoomerang.IsActive) || (activeArrow != null && activeArrow.IsActive) || IsDamaged || IsDead)
-        {
-            return;
-        }
-        switch (projectileType)
-        {
-            case ProjectileType.Boomerang:
-                BoomerangThrow();
-                sprite.PlayAction(LinkSpriteAction.UseItem);
-                break;
-            case ProjectileType.Arrow:
-                FireArrow();
-                sprite.PlayAction(LinkSpriteAction.UseItem);
-                break;
-            case ProjectileType.Bomb:
-                PlaceBomb();
-                break;
-        }
-
-        ChangeState(new UsingItemLinkState(this));
-    }
-
     public void UseEquippedItem()
     {
         if (IsUsingItem || IsSwingingSword || IsDamaged || IsDead)
