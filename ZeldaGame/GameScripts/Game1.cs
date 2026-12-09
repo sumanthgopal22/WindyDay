@@ -28,10 +28,6 @@ public class Game1 : Core
     // State machine
     public GameStateMachine GameStateMachine { get; set; }
 
-    // ===================================================================================
-
-    // The game is laid out at the NES screen size times 4 (256x176 * 4).
-    // GameWidth/GameHeight describe the ROOM area only.
     public const int GameWidth = 1024;
     public const int GameHeight = 704;
 
