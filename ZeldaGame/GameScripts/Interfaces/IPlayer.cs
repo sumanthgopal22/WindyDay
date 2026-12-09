@@ -21,6 +21,7 @@ public interface IPlayer : ICollidable
     PlayerInventory Inventory { get; }
 
     new Rectangle BoundingBox { get; }
+    Rectangle WallBoundingBox { get; }
     Vector2 Position { get; set; }
     
     void CancelMovement();
@@ -41,5 +42,6 @@ public interface IPlayer : ICollidable
     void Update(GameTime gameTime);
     void ChangeState(IState state);
     void OnCollideWithEnemy(ICollidable target, CollisionSide side);
+    void OnHitByProjectile(IProjectile projectile);
     void Reset();
 }

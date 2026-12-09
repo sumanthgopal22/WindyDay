@@ -32,6 +32,25 @@ public class Player : IPlayer
     ? new Rectangle((int)position.X, (int)position.Y, (int)sprite.Size.X, (int)sprite.Size.Y)
     : Rectangle.Empty;
 
+    // A smaller hitbox used only for walls and blocks, so Link doesn't snag on corners.
+    private const int WallHitboxSideTrim = 8;
+
+    public Rectangle WallBoundingBox
+    {
+        get
+        {
+            Rectangle fullBox = BoundingBox;
+            int halfHeight = fullBox.Height / 2;
+
+            int left = fullBox.X + WallHitboxSideTrim;
+            int top = fullBox.Y + halfHeight;
+            int width = fullBox.Width - WallHitboxSideTrim * 2;
+            int height = fullBox.Height - halfHeight;
+
+            return new Rectangle(left, top, width, height);
+        }
+    }
+
     public Vector2 Position
     {
         get => position;
@@ -227,16 +246,11 @@ public class Player : IPlayer
 
     public void BoomerangThrow()
     {
-        Vector2 velocity = finalDirection switch
-        {
-            SpriteDirection.Right => new Vector2(BoomerangSpeed, 0),
-            SpriteDirection.Down  => new Vector2(0, BoomerangSpeed),
-            SpriteDirection.Left  => new Vector2(-BoomerangSpeed, 0),
-            _                     => new Vector2(0, -BoomerangSpeed)
-        };
+        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * BoomerangSpeed;
 
         Vector2 throwPosition = new Vector2(position.X + 13, position.Y + 16);
-        activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false);
+        activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false,
+                                        returnTarget: () => position + sprite.Size / 2);
         ProjectileSpawned?.Invoke(activeBoomerang);
         SoundManager.Instance.Play(Sfx.BoomerangThrow);
     }
@@ -245,13 +259,7 @@ public class Player : IPlayer
 
     public void FireArrow()
     {
-        Vector2 velocity = finalDirection switch
-        {
-            SpriteDirection.Right => new Vector2(ArrowSpeed, 0),
-            SpriteDirection.Down  => new Vector2(0, ArrowSpeed),
-            SpriteDirection.Left  => new Vector2(-ArrowSpeed, 0),
-            _                     => new Vector2(0, -ArrowSpeed)
-        };
+        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * ArrowSpeed;
 
         Vector2 linkCenter = position + sprite.Size / 2;
         activeArrow = new Arrow(linkCenter, velocity);
@@ -278,6 +286,11 @@ public class Player : IPlayer
         
         ChangeState(new AttackingLinkState(this));
         sprite.PlayAction(LinkSpriteAction.SwingSword);
+        SoundManager.Instance.Play(Sfx.SwordSlash);
+
+        // Spawn the sword's hitbox so it can damage enemies during the swing
+        Sword sword = new Sword(this, position, sprite.Size, finalDirection);
+        ProjectileSpawned?.Invoke(sword);
     }
 
     public void OnCollideWithEnemy(ICollidable target, CollisionSide side)
@@ -287,6 +300,49 @@ public class Player : IPlayer
             return;
         }
 
+        TakeDamage();
+    }
+
+    public void OnHitByProjectile(IProjectile projectile)
+    {
+        // While flashing after a hit, Link can't be hurt, so projectiles pass through him
+        if (IsDamaged || IsDead)
+        {
+            return;
+        }
+
+        projectile.OnHitPlayer();
+
+        if (projectile.CanBeBlockedByShield && IsShieldFacing(projectile))
+        {
+            SoundManager.Instance.Play(Sfx.ShieldDeflect);
+            return;
+        }
+
+        TakeDamage();
+    }
+
+    // Like the original, the shield only blocks when Link is facing the attack
+    // and isn't busy swinging his sword or using an item
+    private bool IsShieldFacing(IProjectile projectile)
+    {
+        if (IsSwingingSword || IsUsingItem)
+        {
+            return false;
+        }
+
+        Vector2 linkCenter = BoundingBox.Center.ToVector2();
+        Vector2 projectileCenter = projectile.BoundingBox.Center.ToVector2();
+
+        // Which side of Link the projectile is on
+        Vector2 towardProjectile = projectileCenter - linkCenter;
+        SpriteDirection sideOfLink = DirectionHelper.FromVector(towardProjectile);
+
+        return sideOfLink == finalDirection;
+    }
+
+    private void TakeDamage()
+    {
         Health--;
         if (Health <= 0)
         {

@@ -18,6 +18,13 @@ public class Arrow : IProjectile
     public const double damage = 2.0;
     public double Damage { get{ return damage; } }
 
+    // Link's own weapon, so it never hits Link
+    public bool CanBeBlockedByShield { get { return false; } }
+    public bool HasHitPlayer { get { return false; } }
+    public void OnHitPlayer()
+    {
+    }
+
     public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)arrowSprite.Size.X, (int)arrowSprite.Size.Y);
 
     public Arrow(Vector2 startPosition, Vector2 velocity)

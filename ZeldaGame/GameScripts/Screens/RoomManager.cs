@@ -11,6 +11,7 @@ namespace ZeldaGame.GameScripts.Screens
         public List<IEnemy> Enemies { get; } = new();
         public List<IItem> Items { get; } = new();
         public List<IProjectile> Projectiles { get; } = new();
+        public List<EnemyDeathEffect> DeathEffects { get; } = new();
         public List<Vector2> SpawnPositions { get; } = new();
     }
 

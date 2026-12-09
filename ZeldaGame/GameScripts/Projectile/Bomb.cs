@@ -17,6 +17,13 @@ public class Bomb : IProjectile
     public bool IsActive => !isFinished;
     public const double damage = 4.0;
     public double Damage { get{ return damage; } }
+
+    // Link's own weapon, so it never hits Link
+    public bool CanBeBlockedByShield { get { return false; } }
+    public bool HasHitPlayer { get { return false; } }
+    public void OnHitPlayer()
+    {
+    }
     public Rectangle BoundingBox => new Rectangle((int)position.X, (int)position.Y, (int)bombSprite.Size.X, (int)bombSprite.Size.Y);
 
     public Bomb(Vector2 position)
