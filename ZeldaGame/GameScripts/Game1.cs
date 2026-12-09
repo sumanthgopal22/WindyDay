@@ -27,7 +27,6 @@ public class Game1 : Core
 
     // State machine
     public GameStateMachine GameStateMachine { get; set; }
-
     public const int GameWidth = 1024;
     public const int GameHeight = 704;
 
