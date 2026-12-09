@@ -6,6 +6,8 @@ using MonoGameLibrary;
 using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.Screens;
 using ZeldaGame.GameScripts.StateMachine;
+using ZeldaGame.GameScripts.Commands;
+
 
 namespace ZeldaGame;
 
@@ -91,6 +93,9 @@ public class Game1 : Core
         // For reseting game state and quitting the game
         keyboardController.RegisterPressCommand(Keys.R, new ResetGameCommand(this));
         keyboardController.RegisterPressCommand(Keys.Q, new QuitGameCommand());
+
+        // Global mute toggle (works on every screen)
+        keyboardController.RegisterPressCommand(Keys.E, new ToggleMuteCommand());
 
         ControllerList = [keyboardController];
 

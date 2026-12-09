@@ -1,8 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Media;
 using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.Tilemapping;
 
@@ -26,7 +24,6 @@ namespace ZeldaGame.GameScripts.Screens
         private readonly RoomManager roomManager;
         private readonly RoomCollisionResolver collisionResolver = new();
 
-        private KeyboardState previousKeyboardState;
         private HUD hud;
 
         public GameplayScreen(Game1 game)
@@ -58,21 +55,12 @@ namespace ZeldaGame.GameScripts.Screens
         public void LoadContent(ContentManager content, GraphicsDevice device)
         {
             roomManager.LoadRoom(LevelFile, game);
-            previousKeyboardState = Keyboard.GetState();
             hud = new HUD(game);
             hud.LoadContent(device);
         }
 
         public void Update(GameTime gameTime)
         {
-            KeyboardState currentKeyboardState = Keyboard.GetState();
-
-            if (currentKeyboardState.IsKeyDown(Keys.E) && previousKeyboardState.IsKeyUp(Keys.E))
-            {
-                MediaPlayer.IsMuted = !MediaPlayer.IsMuted;
-            }
-            previousKeyboardState = currentKeyboardState;
-
             float deltaSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             if (roomManager.IsTransitioning)
