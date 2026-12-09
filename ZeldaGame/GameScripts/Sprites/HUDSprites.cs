@@ -9,6 +9,7 @@ public class HUDSprites
 {
     private Texture2D HUDelements;
     private Texture2D background;
+    private Texture2D pixel;
     private const int scale = 4;
     private readonly Game1 game;
     private readonly IPlayer player;
@@ -41,6 +42,9 @@ public class HUDSprites
 
         background = new Texture2D(graphicsDevice, 1, 1);
         background.SetData(new[] { Color.Black });
+
+        pixel = new Texture2D(graphicsDevice, 1, 1);
+        pixel.SetData(new[] { Color.White });
     }
 
     private void DrawAt(SpriteBatch spriteBatch, Rectangle source, int destinationX, int destinationY)
@@ -54,7 +58,7 @@ public class HUDSprites
         spriteBatch.Draw(HUDelements, destination, source, Color.White);
     }
 
-    public void Draw(SpriteBatch spriteBatch)
+    public void Draw(SpriteBatch spriteBatch, string currentRoomFile = null)
     {
         spriteBatch.Draw(background, new Rectangle(0, 0, Game1.GameWidth, 256), Color.Black);
         DrawAt(spriteBatch, new Rectangle(258, 11, 256, 56), 0, 0);
@@ -76,6 +80,7 @@ public class HUDSprites
             DrawHearts(spriteBatch, game.PlayerTwo, 8);
         }
         DrawMap(spriteBatch);
+        DrawLinkMarker(spriteBatch, currentRoomFile);
     }
 
     private void DrawFont(SpriteBatch spriteBatch, int destinationX, int destinationY, int choice)
@@ -232,5 +237,26 @@ public class HUDSprites
             DrawAt(spriteBatch, new Rectangle(672, 108, 8, 8), 56, 32);
             DrawAt(spriteBatch, new Rectangle(663, 108, 8, 8), 32, 24);
         }
+    }
+
+    private void DrawLinkMarker(SpriteBatch spriteBatch, string currentRoomFile)
+    {
+        if (!player.Inventory.HasMap ||
+            !DungeonMinimapLayout.TryGetRoomGridPosition(currentRoomFile, out Point gridPos))
+        {
+            return;
+        }
+
+        int nativeX = 32 + gridPos.X * 8 + 2;
+        int nativeY = 16 + gridPos.Y * 4;
+
+        Rectangle markerRect = new Rectangle(
+            nativeX * scale,
+            nativeY * scale,
+            3 * scale,
+            3 * scale
+        );
+
+        spriteBatch.Draw(pixel, markerRect, new Color(128, 208, 16));
     }
 }

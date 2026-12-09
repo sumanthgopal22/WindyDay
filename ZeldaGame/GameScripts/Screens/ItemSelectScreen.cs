@@ -301,6 +301,8 @@ namespace ZeldaGame.GameScripts.Screens
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
         {
+            string currentRoomFile = (game.GameplayScreen as GameplayScreen)?.LevelFile;
+
             Vector2 inventoryOffset = GetCurrentOffset();
 
             // Gameplay sits directly below the inventory, so it gets pushed down as the inventory slides in
@@ -313,17 +315,17 @@ namespace ZeldaGame.GameScripts.Screens
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
             Matrix camera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
-            DrawInventory(spriteBatch);
+            DrawInventory(spriteBatch, currentRoomFile);
             spriteBatch.End();
 
             // Draw the HUD attached to the bottom of the inventory (slides from Y=0 to Y=GameHeight)
             Matrix hudCamera = Matrix.CreateTranslation(inventoryOffset.X, inventoryOffset.Y + Game1.GameHeight, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudCamera);
-            hud.Draw(spriteBatch);
+            hud.Draw(spriteBatch, currentRoomFile);
             spriteBatch.End();
         }
 
-        private void DrawInventory(SpriteBatch spriteBatch)
+        private void DrawInventory(SpriteBatch spriteBatch, string currentRoomFile = null)
         {
             PlayerInventory inventory = game.Player.Inventory;
 
@@ -389,8 +391,8 @@ namespace ZeldaGame.GameScripts.Screens
                 DrawSprite(spriteBatch, compassItem, compassItemPos);
             }
 
-            // Draw the dungeon room layout and compass marker on the parchment
-            DrawDungeonMinimap(spriteBatch, inventory.HasMap, inventory.HasCompass);
+            // Draw the dungeon room layout and compass marker, as well as Link's position dot
+            DrawDungeonMinimap(spriteBatch, inventory.HasMap, inventory.HasCompass, currentRoomFile);
         }
 
         private void DrawEquippableItem(
@@ -438,7 +440,7 @@ namespace ZeldaGame.GameScripts.Screens
             }
         }
 
-        private void DrawDungeonMinimap(SpriteBatch spriteBatch, bool hasMap, bool hasCompass)
+        private void DrawDungeonMinimap(SpriteBatch spriteBatch, bool hasMap, bool hasCompass, string currentRoomFile)
         {
             const int offsetX = 6;
             const int offsetY = 3;
@@ -447,12 +449,18 @@ namespace ZeldaGame.GameScripts.Screens
             {
                 Point[] rooms = new[]
                 {
-                    new Point(144 + offsetX, 112 + offsetY), // Top room (green marker)
-                    new Point(144 + offsetX, 120 + offsetY),
+                    // Row 0
+                    new Point(136 + offsetX, 112 + offsetY), new Point(144 + offsetX, 112 + offsetY),
+                    // Row 1
+                    new Point(144 + offsetX, 120 + offsetY), new Point(160 + offsetX, 120 + offsetY), new Point(168 + offsetX, 120 + offsetY),
+                    // Row 2
                     new Point(128 + offsetX, 128 + offsetY), new Point(136 + offsetX, 128 + offsetY), new Point(144 + offsetX, 128 + offsetY),
-                    new Point(152 + offsetX, 128 + offsetY), new Point(160 + offsetX, 128 + offsetY), new Point(160 + offsetX, 120 + offsetY),
-                    new Point(136 + offsetX, 136 + offsetY), new Point(144 + offsetX, 136 + offsetY),
+                    new Point(152 + offsetX, 128 + offsetY), new Point(160 + offsetX, 128 + offsetY),
+                    // Row 3
+                    new Point(136 + offsetX, 136 + offsetY), new Point(144 + offsetX, 136 + offsetY), new Point(152 + offsetX, 136 + offsetY),
+                    // Row 4
                     new Point(144 + offsetX, 144 + offsetY),
+                    // Row 5
                     new Point(136 + offsetX, 152 + offsetY), new Point(144 + offsetX, 152 + offsetY), new Point(152 + offsetX, 152 + offsetY)
                 };
 
@@ -461,17 +469,32 @@ namespace ZeldaGame.GameScripts.Screens
                     DrawRect(spriteBatch, new Rectangle(room.X, room.Y, 7, 7), Color.Black);
                 }
 
-                // Connect horizontal/vertical hallways between rooms
-                DrawRect(spriteBatch, new Rectangle(135 + offsetX, 131 + offsetY, 26, 2), Color.Black); // Main horizontal corridor
-                DrawRect(spriteBatch, new Rectangle(147 + offsetX, 119 + offsetY, 2, 34), Color.Black); // Main vertical spine
-                DrawRect(spriteBatch, new Rectangle(163 + offsetX, 127 + offsetY, 2, 2), Color.Black);  // Right branch connector
-                DrawRect(spriteBatch, new Rectangle(143 + offsetX, 155 + offsetY, 10, 2), Color.Black); // Bottom entrance connectors
+                // Horizontal hallways
+                DrawRect(spriteBatch, new Rectangle(143 + offsetX, 115 + offsetY, 2, 2), Color.Black);  // Row 0: (1,0)-(2,0)
+                DrawRect(spriteBatch, new Rectangle(167 + offsetX, 123 + offsetY, 2, 2), Color.Black);  // Row 1: (4,1)-(5,1)
+                DrawRect(spriteBatch, new Rectangle(135 + offsetX, 131 + offsetY, 26, 2), Color.Black); // Row 2: main horizontal corridor
+                DrawRect(spriteBatch, new Rectangle(143 + offsetX, 139 + offsetY, 10, 2), Color.Black); // Row 3: (1,3)-(2,3)-(3,3)
+                DrawRect(spriteBatch, new Rectangle(143 + offsetX, 155 + offsetY, 10, 2), Color.Black); // Row 5: bottom entrance connectors
+
+                // Vertical hallways
+                DrawRect(spriteBatch, new Rectangle(147 + offsetX, 119 + offsetY, 2, 34), Color.Black); // Col 2: main vertical spine
+                DrawRect(spriteBatch, new Rectangle(163 + offsetX, 127 + offsetY, 2, 2), Color.Black);  // Col 4: (4,1)-(4,2)
+                DrawRect(spriteBatch, new Rectangle(139 + offsetX, 135 + offsetY, 2, 2), Color.Black);  // Col 1: (1,2)-(1,3)
+                DrawRect(spriteBatch, new Rectangle(155 + offsetX, 135 + offsetY, 2, 2), Color.Black);  // Col 3: (3,2)-(3,3)
+
+                // Live bright-green Link position dot
+                if (DungeonMinimapLayout.TryGetRoomGridPosition(currentRoomFile, out Point gridPos))
+                {
+                    int markerX = 128 + gridPos.X * 8 + offsetX + 2;
+                    int markerY = 112 + gridPos.Y * 8 + offsetY + 2;
+                    DrawRect(spriteBatch, new Rectangle(markerX, markerY, 3, 3), new Color(128, 208, 16));
+                }
             }
 
-            // Green marker in the top room (shown when Link has the Compass)
+            // Red marker for the Triforce/goal room when Link has the Compass
             if (hasCompass)
             {
-                DrawRect(spriteBatch, new Rectangle(146 + offsetX, 114 + offsetY, 3, 3), new Color(0, 168, 0));
+                DrawRect(spriteBatch, new Rectangle(170 + offsetX, 122 + offsetY, 3, 3), new Color(216, 40, 0));
             }
         }
 
