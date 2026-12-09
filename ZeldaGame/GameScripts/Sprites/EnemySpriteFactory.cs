@@ -94,6 +94,16 @@ public class EnemySpriteFactory
         return new AnimatedSprite(dungeonEnemies, stalfosSourceRectangles, stalfosFrameDuration, stalfosFlipEffects);
     }
 
+    public ISprite CreateZolSprite()
+    {
+        // Extract zol frames from spritesheet and set a frame duration
+        Rectangle[] zolSourceRectangles = [new Rectangle(77, 11, 16, 16), new Rectangle(94, 11, 16, 16)];
+        double zolFrameDuration = 0.1;
+
+        // Return the animated zol sprite
+        return new AnimatedSprite(dungeonEnemies, zolSourceRectangles, zolFrameDuration);
+    }
+
     // Boss Enemies //
 
     public ISprite CreateAquamentusSprite()

@@ -133,6 +133,12 @@ namespace ZeldaGame.GameScripts.Screens
                 {
                     Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
                     entities.DeathEffects.Add(new EnemyDeathEffect(enemyCenter));
+
+                    IItem drop = EnemyDropRules.CreateDrop(enemy);
+                    if (drop != null)
+                    {
+                        entities.Items.Add(drop);
+                    }
                 }
             }
 
