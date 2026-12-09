@@ -51,7 +51,8 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
 
             game.CurrentScreen.Update(gameTime);
 
-            if (game.Player.IsDeathAnimationComplete)
+            if (game.Player.IsDeathAnimationComplete
+                && (!game.IsTwoPlayerMode || game.PlayerTwo.IsDeathAnimationComplete))
             {
                 game.ChangeState(new GameOverState(game));
                 return;

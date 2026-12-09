@@ -2,7 +2,7 @@ Overview
 ZeldaGame is a top-down Legend of Zelda NES recreation built with Monogame and C#. 
 This project features decoupled input routing via the Command pattern, custom entity state machines, texture and sprite factory pipelines, tile/block mapping, collision handlers, projectile physics, and an interactive main menu.
 Features
--	A playable Link character; which has directional movement, sword swinging, item use, and collision with walls and items.
+-	Single-player and two-player local co-op modes are selectable from the main menu. In co-op, Player 1 controls green Link and Player 2 controls red Link; they share collected items and travel through rooms together.
 -	Multiple enemy types, such as Aquamentus, Gel, Goriya, Keese, Stalfos, and Wall Master: each enemy implements IEnemy, with sprite creation delegated to EnemySpriteFactory. All enemies have collision with the player and walls. They are loaded into their specific rooms for Sprint3.
 -	Item system: The 15 item types, including rupees, hearts, keys, bombs, potions, triforce shards, etc, created with ItemSpriteFactory and are cycled through Cycler<IItem>.
 -	Command pattern input: the keyboard and mouse input are separated from game logic through ICommand.
@@ -39,14 +39,14 @@ Sprite System
 -	AnimatedSprite cycles through an array of Rectangle source rects on a timer. Draws at 3× scale. It is used by the enemies and items that need animation. NonAnimatedSprite draws a single Rectangle source rect at 3× scale. It is used for static objects. BlockSprite maps a frame index to a 16×16 tile on a 9-column sheet, draws at 80×80. It is used by Block. Sprite implements IActionSprite and manages the player sprite with SwingSword and UseItem actions. It is used by Player.
 Controls
 Input	Action
-W, Up / A, Left / S, Down / D, Right	Move Link Up / Left / Down / Right
-Z / N	Swing Sword
-1 / 4	Use Boomerang 
-2	Arrow
-3	Bomb
+W / A / S / D	Move Link (both modes)
+C / V	Attack / use equipped item (both modes)
+Arrow Keys	Move Player 2 (2-player mode)
+K / L	Player 2 attack / use equipped item (2-player mode)
+Enter / Tab / I	Open item selection
+P	Pause
 Q	Quit Game
 R	Reset
-Left Click / Right Click	Cycle Room (Previous / Next)
 
 Main Menu
 Input	Action

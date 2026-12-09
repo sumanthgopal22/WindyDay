@@ -69,6 +69,7 @@ namespace ZeldaGame.GameScripts.Screens
             RoomState room = GetOrCreateRoom(levelFile);
             ActivateRoom(room);
             game.Player.Position = spawner.GetSafePlayerSpawnPosition(room, game.Player);
+            game.PlayerTwo.Position = spawner.GetSafePlayerSpawnPosition(room, game.PlayerTwo, game.Player.Position);
         }
 
         public RoomState GetOrCreateRoom(string levelFile)
@@ -119,7 +120,9 @@ namespace ZeldaGame.GameScripts.Screens
 
             foreach (RoomDoor door in CurrentRoom.Tilemap.Doors)
             {
-                bool playerAtDoor = IsPlayerCenteredInDoorway(door, game.Player.BoundingBox.Center);
+                bool playerAtDoor = IsPlayerCenteredInDoorway(door, game.Player.BoundingBox.Center)
+                    || (game.IsTwoPlayerMode
+                        && IsPlayerCenteredInDoorway(door, game.PlayerTwo.BoundingBox.Center));
                 bool isBlockedReturnDoor = door.Destination == blockedDoorDestination
                     && door.Direction == blockedDoorDirection;
 
@@ -158,6 +161,7 @@ namespace ZeldaGame.GameScripts.Screens
             }
 
             game.Player.CancelMovement();
+            game.PlayerTwo.CancelMovement();
             ActiveTransition.ElapsedSeconds += deltaSeconds;
 
             if (ActiveTransition.ElapsedSeconds >= RoomTransitionDuration)
@@ -167,6 +171,12 @@ namespace ZeldaGame.GameScripts.Screens
                 doorReturnCooldownRemaining = DoorReturnCooldownDuration;
                 ActivateRoom(ActiveTransition.Destination);
                 game.Player.Position = ActiveTransition.Door.ArrivalPosition;
+                game.PlayerTwo.Position = spawner.GetSafePlayerSpawnPosition(
+                    ActiveTransition.Destination,
+                    game.PlayerTwo,
+                    game.Player.Position,
+                    game.Player.Position
+                );
                 ActiveTransition = null;
             }
         }
@@ -179,20 +189,13 @@ namespace ZeldaGame.GameScripts.Screens
             }
 
             RoomState room = CurrentRoom;
-            Point playerCenter = game.Player.BoundingBox.Center;
-
-            int col = (int)(playerCenter.X / room.Tilemap.TileWidth);
-            int row = (int)(playerCenter.Y / room.Tilemap.TileHeight);
-            if (col < 0 || row < 0 || col >= room.Tilemap.Columns || row >= room.Tilemap.Rows)
-            {
-                return false;
-            }
-
-            int currentTileId = room.Tilemap.GetTileId(col, row);
+            Point playerOneCenter = game.Player.BoundingBox.Center;
+            Point playerTwoCenter = game.PlayerTwo.BoundingBox.Center;
 
             foreach (TrapDoor trap in room.Tilemap.TrapDoors)
             {
-                if (Array.IndexOf(trap.TileIds, currentTileId) < 0)
+                if (!IsPlayerOnTrap(room, trap, playerOneCenter)
+                    && (!game.IsTwoPlayerMode || !IsPlayerOnTrap(room, trap, playerTwoCenter)))
                 {
                     continue;
                 }
@@ -201,12 +204,31 @@ namespace ZeldaGame.GameScripts.Screens
 
                 RoomState destination = GetOrCreateRoom(trap.Destination);
                 ActivateRoom(destination);
-                game.Player.Position = FindSafeTrapArrival(destination, trap.ArrivalPosition);
+                Vector2 arrivalPosition = FindSafeTrapArrival(destination, trap.ArrivalPosition);
+                game.Player.Position = arrivalPosition;
+                game.PlayerTwo.Position = spawner.GetSafePlayerSpawnPosition(
+                    destination,
+                    game.PlayerTwo,
+                    game.Player.Position,
+                    arrivalPosition
+                );
                 game.Player.CancelMovement();
+                game.PlayerTwo.CancelMovement();
                 return true;
             }
 
             return false;
+        }
+
+        private static bool IsPlayerOnTrap(RoomState room, TrapDoor trap, Point playerCenter)
+        {
+            int col = (int)(playerCenter.X / room.Tilemap.TileWidth);
+            int row = (int)(playerCenter.Y / room.Tilemap.TileHeight);
+            return col >= 0
+                && row >= 0
+                && col < room.Tilemap.Columns
+                && row < room.Tilemap.Rows
+                && Array.IndexOf(trap.TileIds, room.Tilemap.GetTileId(col, row)) >= 0;
         }
 
         private Vector2 FindSafeTrapArrival(RoomState destination, Vector2 requestedArrival)

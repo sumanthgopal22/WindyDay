@@ -21,6 +21,7 @@ public class LinkSprite : IActionSprite
     private readonly double frameDuration;
     private readonly double actionDuration;
     private readonly double pickUpDuration;
+    private readonly Color tint;
     private double damageDuration;
     private double elapsedTime;
     private const double DamageFlashFrameDuration = 0.05;
@@ -53,7 +54,8 @@ public class LinkSprite : IActionSprite
         double frameDuration,
         double actionDuration,
         double pickUpDuration,
-        double damageDuration)
+        double damageDuration,
+        Color tint)
     {
         this.spriteTexture = spriteTexture;
         this.walkingFrames = walkingFrames;
@@ -67,6 +69,7 @@ public class LinkSprite : IActionSprite
         this.actionDuration = actionDuration;
         this.pickUpDuration = pickUpDuration;
         this.damageDuration = damageDuration;
+        this.tint = tint;
         Size = new Vector2(
             walkingFrames[0][0].Width * spriteScale,
             walkingFrames[0][0].Height * spriteScale);
@@ -150,7 +153,7 @@ public class LinkSprite : IActionSprite
             spriteTexture,
             destinationRectangle,
             sourceRectangle,
-            Color.White,
+            tint,
             rotation: 0f,          
             origin: Vector2.Zero,  
             effects: flip,         

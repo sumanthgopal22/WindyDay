@@ -9,22 +9,30 @@ namespace ZeldaGame.GameScripts.Screens
     {
         public void Resolve(Game1 game, RoomState room)
         {
-            if (game.Player.IsDead || room?.Tilemap?.Blocks == null)
+            if (room?.Tilemap?.Blocks == null)
             {
                 return;
             }
 
             RoomEntities entities = room.Entities;
+            IPlayer[] players = game.IsTwoPlayerMode
+                ? [game.Player, game.PlayerTwo]
+                : [game.Player];
 
             foreach (IItem item in entities.Items)
             {
-                if (CollisionDetector.CheckCollision(game.Player, item, out CollisionSide side, out _))
+                foreach (IPlayer player in players)
                 {
-                    bool collectedTriforce = PlayerItemCollisionHandler.Handle(game.Player, item);
-                    if (collectedTriforce)
+                    if (!player.IsDead
+                        && item.IsActive
+                        && CollisionDetector.CheckCollision(player, item, out _, out _))
                     {
-                        game.ChangeState(new GameWinState(game));
-                        return;
+                        bool collectedTriforce = PlayerItemCollisionHandler.Handle(player, item);
+                        if (collectedTriforce)
+                        {
+                            game.ChangeState(new GameWinState(game));
+                            return;
+                        }
                     }
                 }
             }
@@ -40,11 +48,19 @@ namespace ZeldaGame.GameScripts.Screens
                 }
             }
 
-            foreach (TileBlock block in room.Tilemap.Blocks)
+            foreach (IPlayer player in players)
             {
-                if (CollisionDetector.CheckCollision(game.Player.WallBoundingBox, block.BoundingBox, out CollisionSide side, out Rectangle overlap))
+                if (player.IsDead)
                 {
-                    PlayerBlockCollisionHandler.Handle(game.Player, block, side, overlap);
+                    continue;
+                }
+
+                foreach (TileBlock block in room.Tilemap.Blocks)
+                {
+                    if (CollisionDetector.CheckCollision(player.WallBoundingBox, block.BoundingBox, out CollisionSide side, out Rectangle overlap))
+                    {
+                        PlayerBlockCollisionHandler.Handle(player, block, side, overlap);
+                    }
                 }
             }
 
@@ -66,17 +82,24 @@ namespace ZeldaGame.GameScripts.Screens
                     continue;
                 }
 
-                if (CollisionDetector.CheckCollision(game.Player, projectile, out _, out _))
+                foreach (IPlayer player in players)
                 {
-                    PlayerProjectileCollisionHandler.Handle(game.Player, projectile);
+                    if (!player.IsDead && CollisionDetector.CheckCollision(player, projectile, out _, out _))
+                    {
+                        PlayerProjectileCollisionHandler.Handle(player, projectile);
+                    }
                 }
             }
 
             foreach (IEnemy enemy in entities.Enemies)
             {
-                if (CollisionDetector.CheckCollision(game.Player, enemy, out CollisionSide side, out _))
+                foreach (IPlayer player in players)
                 {
-                    PlayerEnemyCollisionHandler.Handle(game.Player, enemy, side);
+                    if (!player.IsDead
+                        && CollisionDetector.CheckCollision(player, enemy, out CollisionSide side, out _))
+                    {
+                        PlayerEnemyCollisionHandler.Handle(player, enemy, side);
+                    }
                 }
             }
 

@@ -10,11 +10,13 @@ public class HUDSprites
     private Texture2D HUDelements;
     private Texture2D background;
     private const int scale = 4;
+    private readonly Game1 game;
     private readonly IPlayer player;
 
-    public HUDSprites(IPlayer player)
+    public HUDSprites(Game1 game)
     {
-        this.player = player;
+        this.game = game;
+        player = game.Player;
     }
 
     public void LoadContent(GraphicsDevice graphicsDevice)
@@ -68,7 +70,11 @@ public class HUDSprites
         DrawBombCount(spriteBatch);
         DrawItemB(spriteBatch);
         DrawItemA(spriteBatch);
-        DrawHearts(spriteBatch);
+        DrawHearts(spriteBatch, player, 32);
+        if (game.IsTwoPlayerMode)
+        {
+            DrawHearts(spriteBatch, game.PlayerTwo, 8);
+        }
         DrawMap(spriteBatch);
     }
 
@@ -192,19 +198,19 @@ public class HUDSprites
         DrawAt(spriteBatch, new Rectangle(555, 137, 8, 16), 152, 24);
     }
 
-    private void DrawHearts(SpriteBatch spriteBatch)
+    private void DrawHearts(SpriteBatch spriteBatch, IPlayer healthPlayer, int topRowY)
     {
-        int totalHearts = (player.MaxHealth + 1) / 2;
+        int totalHearts = (healthPlayer.MaxHealth + 1) / 2;
 
         for (int i = 0; i < totalHearts; i++)
         {
-            int heartHealth = player.Health - (i * 2);
+            int heartHealth = healthPlayer.Health - (i * 2);
             int spriteChoice = heartHealth >= 2 ? 13 : (heartHealth == 1 ? 12 : 11);
 
             int col = i % 8;
             int row = i / 8;
             int destX = 176 + col * 8;
-            int destY = row == 0 ? 40 : 32;
+            int destY = row == 0 ? topRowY + 8 : topRowY;
 
             DrawFont(spriteBatch, destX, destY, spriteChoice);
         }
