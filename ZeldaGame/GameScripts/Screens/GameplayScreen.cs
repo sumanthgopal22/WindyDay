@@ -42,6 +42,13 @@ namespace ZeldaGame.GameScripts.Screens
                     roomManager.CurrentRoom.Entities.Projectiles.Add(projectile);
                 }
             };
+            game.PlayerTwo.ProjectileSpawned += projectile =>
+            {
+                if (roomManager.CurrentRoom != null)
+                {
+                    roomManager.CurrentRoom.Entities.Projectiles.Add(projectile);
+                }
+            };
         }
 
         public Tilemap Tilemap => roomManager.CurrentRoom?.Tilemap;
@@ -52,7 +59,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             roomManager.LoadRoom(LevelFile, game);
             previousKeyboardState = Keyboard.GetState();
-            hud = new HUD(game.Player);
+            hud = new HUD(game);
             hud.LoadContent(device);
         }
 
@@ -81,6 +88,10 @@ namespace ZeldaGame.GameScripts.Screens
             roomManager.UpdateCooldowns(deltaSeconds);
 
             game.Player.Update(gameTime);
+            if (game.IsTwoPlayerMode)
+            {
+                game.PlayerTwo.Update(gameTime);
+            }
             if (roomManager.TryStartTransition(game))
             {
                 return;
@@ -166,14 +177,14 @@ namespace ZeldaGame.GameScripts.Screens
 
             if (!roomManager.IsTransitioning)
             {
-                DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, screenOffset, drawPlayer: true);
+                DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, screenOffset, drawPlayers: true);
                 DrawHud(spriteBatch, screenOffset);
                 return;
             }
 
             var (_, sourceOffset, destinationOffset) = roomManager.GetTransitionOffsets(screenOffset);
-            DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, sourceOffset, drawPlayer: true);
-            DrawRoomWithCamera(spriteBatch, roomManager.ActiveTransition.Destination, gameTime, destinationOffset, drawPlayer: false);
+            DrawRoomWithCamera(spriteBatch, currentRoom, gameTime, sourceOffset, drawPlayers: true);
+            DrawRoomWithCamera(spriteBatch, roomManager.ActiveTransition.Destination, gameTime, destinationOffset, drawPlayers: false);
             DrawHud(spriteBatch, screenOffset);
         }
 
@@ -182,7 +193,7 @@ namespace ZeldaGame.GameScripts.Screens
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
             Matrix hudTransform = Matrix.CreateTranslation(screenOffset.X, screenOffset.Y, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: hudTransform);
-            hud.Draw(spriteBatch);
+            hud.Draw(spriteBatch, LevelFile);
             spriteBatch.End();
         }
 
@@ -191,17 +202,17 @@ namespace ZeldaGame.GameScripts.Screens
             RoomState room,
             GameTime gameTime,
             Vector2 offset,
-            bool drawPlayer
+            bool drawPlayers
         )
         {
             Matrix scale = Matrix.CreateScale(Game1.WindowScale, Game1.WindowScale, 1f);
             Matrix camera = Matrix.CreateTranslation(offset.X, offset.Y + HUDHeight, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
-            DrawRoom(spriteBatch, room, gameTime, drawPlayer);
+            DrawRoom(spriteBatch, room, gameTime, drawPlayers);
             spriteBatch.End();
         }
 
-        private void DrawRoom(SpriteBatch spriteBatch, RoomState room, GameTime gameTime, bool drawPlayer)
+        private void DrawRoom(SpriteBatch spriteBatch, RoomState room, GameTime gameTime, bool drawPlayers)
         {
             room.Tilemap.Draw(spriteBatch);
 
@@ -225,9 +236,13 @@ namespace ZeldaGame.GameScripts.Screens
                 item.Draw(gameTime);
             }
 
-            if (drawPlayer)
+            if (drawPlayers)
             {
                 game.Player.Draw(gameTime);
+                if (game.IsTwoPlayerMode)
+                {
+                    game.PlayerTwo.Draw(gameTime);
+                }
             }
         }
 
@@ -235,6 +250,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             roomManager.ClearAll();
             game.Player.Reset();
+            game.PlayerTwo.Reset();
             LevelFile = roomFiles[0];
             roomManager.LoadRoom(LevelFile, game);
         }

@@ -24,7 +24,7 @@ public class Player : IPlayer
     public bool IsDead { get; set; }
     public int MaxHealth { get; } = 6;
     public int Health { get; set; } = 6;
-    public PlayerInventory Inventory { get; } = new();
+    public PlayerInventory Inventory { get; }
     public bool IsDeathAnimationComplete => 
         stateMachine.CurrentState is DeadLinkState deadState && deadState.IsDeathSequenceComplete;
 
@@ -68,6 +68,19 @@ public class Player : IPlayer
     private Arrow activeArrow;
     private Bomb bomb;
     private IItem heldItem;
+    private readonly Color spriteTint;
+    private readonly bool useAlternateSpriteSheet;
+
+    public Player() : this(Color.White, null)
+    {
+    }
+
+    public Player(Color spriteTint, PlayerInventory inventory = null, bool useAlternateSpriteSheet = false)
+    {
+        this.spriteTint = spriteTint;
+        this.useAlternateSpriteSheet = useAlternateSpriteSheet;
+        Inventory = inventory ?? new PlayerInventory();
+    }
 
     public void MoveRight()
     {
@@ -347,7 +360,7 @@ public class Player : IPlayer
     public void LoadContent()
     {
         position = new Vector2(Game1.GameWidth, Game1.GameHeight) * 0.5f;
-        sprite = LinkSpriteFactory.Instance.CreateLinkSprite();
+        sprite = LinkSpriteFactory.Instance.CreateLinkSprite(spriteTint, useAlternateSpriteSheet);
         stateMachine = new LinkStateMachine(this);
         IsIdle = true;
     }

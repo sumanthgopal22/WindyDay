@@ -8,6 +8,7 @@ namespace ZeldaGame;
 public class LinkSpriteFactory
 {
     private Texture2D link;
+    private Texture2D link2;
     private const float SpriteScale = 4f;
     private const double FrameDuration = 0.2;
     private const double ActionDuration = 0.25;
@@ -21,9 +22,10 @@ public class LinkSpriteFactory
     public void LoadTextures()
     {
         link = Core.Content.Load<Texture2D>("spritesheets/Link");
+        link2 = Core.Content.Load<Texture2D>("spritesheets/Link2");
     }
 
-    public IActionSprite CreateLinkSprite()
+    public IActionSprite CreateLinkSprite(Color tint, bool useAlternateSpriteSheet = false)
     {
         Rectangle[][] walkingFrames =
         [
@@ -81,7 +83,7 @@ public class LinkSpriteFactory
         Rectangle pickUpItemFrame = new Rectangle(230, 11, 16, 16);
 
         return new LinkSprite(
-            link,
+            useAlternateSpriteSheet ? link2 : link,
             walkingFrames,
             itemUseFrames,
             swordSwingFrames,
@@ -92,6 +94,7 @@ public class LinkSpriteFactory
             FrameDuration,
             ActionDuration,
             PickUpDuration,
-            DamageDuration);
+            DamageDuration,
+            tint);
     }
 }

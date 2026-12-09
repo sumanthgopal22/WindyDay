@@ -81,7 +81,11 @@ namespace ZeldaGame.GameScripts.Screens
             return entities;
         }
 
-        public Vector2 GetSafePlayerSpawnPosition(RoomState room, dynamic player)
+        public Vector2 GetSafePlayerSpawnPosition(
+            RoomState room,
+            IPlayer player,
+            Vector2? avoidPosition = null,
+            Vector2? preferredPosition = null)
         {
             if (room.Tilemap == null || room.Tilemap.Blocks == null)
             {
@@ -90,6 +94,11 @@ namespace ZeldaGame.GameScripts.Screens
 
             float pWidth = player.BoundingBox.Width > 0 ? player.BoundingBox.Width : 64f;
             float pHeight = player.BoundingBox.Height > 0 ? player.BoundingBox.Height : 64f;
+            Rectangle avoidBox = avoidPosition.HasValue
+                ? new Rectangle((int)avoidPosition.Value.X, (int)avoidPosition.Value.Y, (int)pWidth, (int)pHeight)
+                : Rectangle.Empty;
+            Vector2 bestPosition = Vector2.Zero;
+            float bestDistance = float.MaxValue;
 
             for (int row = room.Tilemap.Rows - 5; row >= 1; row--)
             {
@@ -102,6 +111,11 @@ namespace ZeldaGame.GameScripts.Screens
                     }
 
                     Rectangle proposedBox = new Rectangle((int)candidate.Position.X, (int)candidate.Position.Y, (int)pWidth, (int)pHeight);
+                    if (avoidPosition.HasValue && proposedBox.Intersects(avoidBox))
+                    {
+                        continue;
+                    }
+
                     bool overlapsSolid = false;
 
                     foreach (TileBlock block in room.Tilemap.Blocks)
@@ -115,9 +129,24 @@ namespace ZeldaGame.GameScripts.Screens
 
                     if (!overlapsSolid)
                     {
-                        return candidate.Position;
+                        if (!preferredPosition.HasValue)
+                        {
+                            return candidate.Position;
+                        }
+
+                        float distance = Vector2.DistanceSquared(candidate.Position, preferredPosition.Value);
+                        if (distance < bestDistance)
+                        {
+                            bestPosition = candidate.Position;
+                            bestDistance = distance;
+                        }
                     }
                 }
+            }
+
+            if (bestDistance < float.MaxValue)
+            {
+                return bestPosition;
             }
 
             return new Vector2(room.Bounds.Center.X - pWidth / 2f, room.Bounds.Center.Y - pHeight / 2f);

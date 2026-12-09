@@ -35,7 +35,8 @@ namespace ZeldaGame
         public MainMenuScreen(Game1 game)
         {
             this.game = game;
-            AddItem("Start Game", new StartGameCommand(this.game));
+            AddItem("1 Player", new StartGameCommand(this.game, twoPlayerMode: false));
+            AddItem("2 Players", new StartGameCommand(this.game, twoPlayerMode: true));
             AddItem("Exit", new ExitGameCommand(this.game));
         }
 

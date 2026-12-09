@@ -16,6 +16,8 @@ public class Game1 : Core
 
     // Player
     public IPlayer Player { get; private set; }
+    public IPlayer PlayerTwo { get; private set; }
+    public bool IsTwoPlayerMode { get; private set; }
 
     // Screens
     public IScreen CurrentScreen { get; set; }
@@ -50,6 +52,7 @@ public class Game1 : Core
     {
         // Initialize player //
         Player = new Player();
+        PlayerTwo = new Player(Color.White, Player.Inventory, useAlternateSpriteSheet: true);
 
         // Initialize screens
         MainMenuScreen = new MainMenuScreen(this);
@@ -62,22 +65,28 @@ public class Game1 : Core
         // Initialize state machine
         GameStateMachine = new GameStateMachine(this);
 
-        //Keyboard controls for Link
+        // Player one controls
         KeyboardController keyboardController = new KeyboardController();
         keyboardController.RegisterHeldCommand(Keys.D, new MoveRightCommand(Player));
         keyboardController.RegisterHeldCommand(Keys.A, new MoveLeftCommand(Player));
         keyboardController.RegisterHeldCommand(Keys.W, new MoveUpCommand(Player));
         keyboardController.RegisterHeldCommand(Keys.S, new MoveDownCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.X, new SwingSwordCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.Z, new UseEquippedItemCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.M, new SwingSwordCommand(Player));
-        keyboardController.RegisterPressCommand(Keys.N, new UseEquippedItemCommand(Player));
+        keyboardController.RegisterPressCommand(Keys.C, new SwingSwordCommand(Player));
+        keyboardController.RegisterPressCommand(Keys.V, new UseEquippedItemCommand(Player));
 
-        // Arrow key controls
-        keyboardController.RegisterHeldCommand(Keys.Up, new MoveUpCommand(Player));
-        keyboardController.RegisterHeldCommand(Keys.Down, new MoveDownCommand(Player));
-        keyboardController.RegisterHeldCommand(Keys.Right, new MoveRightCommand(Player));
-        keyboardController.RegisterHeldCommand(Keys.Left, new MoveLeftCommand(Player));
+        // Player two controls
+        keyboardController.RegisterHeldCommand(Keys.Up, new ConditionalCommand(
+            () => IsTwoPlayerMode, new MoveUpCommand(PlayerTwo)));
+        keyboardController.RegisterHeldCommand(Keys.Down, new ConditionalCommand(
+            () => IsTwoPlayerMode, new MoveDownCommand(PlayerTwo)));
+        keyboardController.RegisterHeldCommand(Keys.Right, new ConditionalCommand(
+            () => IsTwoPlayerMode, new MoveRightCommand(PlayerTwo)));
+        keyboardController.RegisterHeldCommand(Keys.Left, new ConditionalCommand(
+            () => IsTwoPlayerMode, new MoveLeftCommand(PlayerTwo)));
+        keyboardController.RegisterPressCommand(Keys.K, new ConditionalCommand(
+            () => IsTwoPlayerMode, new SwingSwordCommand(PlayerTwo)));
+        keyboardController.RegisterPressCommand(Keys.L, new ConditionalCommand(
+            () => IsTwoPlayerMode, new UseEquippedItemCommand(PlayerTwo)));
 
         // For reseting game state and quitting the game
         keyboardController.RegisterPressCommand(Keys.R, new ResetGameCommand(this));
@@ -100,6 +109,7 @@ public class Game1 : Core
 
         // Player
         Player.LoadContent();
+        PlayerTwo.LoadContent();
 
         // Screens
         MainMenuScreen.LoadContent(Content, GraphicsDevice);
@@ -156,5 +166,10 @@ public class Game1 : Core
         {
             gameplayScreen.Reset();
         }
+    }
+
+    public void SetPlayerMode(bool twoPlayerMode)
+    {
+        IsTwoPlayerMode = twoPlayerMode;
     }
 }
