@@ -22,7 +22,7 @@ public class Player : IPlayer
     public bool IsSwingingSword { get; set; }
     public bool IsDamaged { get; set; }
     public bool IsDead { get; set; }
-    public int MaxHealth { get; } = 6;
+    public int MaxHealth { get; set; } = 6;
     public int Health { get; set; } = 6;
     public PlayerInventory Inventory { get; }
     public bool IsDeathAnimationComplete => 
@@ -247,6 +247,7 @@ public class Player : IPlayer
         SoundManager.Instance.Play(Sfx.BoomerangThrow);
     }
 
+
     private const float ArrowSpeed = 4 * 4;
 
     public void FireArrow()
@@ -432,6 +433,7 @@ public class Player : IPlayer
         bomb = null;
         movement = Vector2.Zero;
         finalDirection = SpriteDirection.Down;
+        MaxHealth = 6;
 
         sprite.SetDirection(finalDirection);
         sprite.Reset();

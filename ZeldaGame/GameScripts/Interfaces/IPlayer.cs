@@ -18,7 +18,7 @@ public interface IPlayer : ICollidable
     bool IsDead { get; set; }
     bool IsDeathAnimationComplete { get; }
     int Health { get; set; }
-    int MaxHealth { get; }
+    int MaxHealth { get; set; }
     PlayerInventory Inventory { get; }
 
     new Rectangle BoundingBox { get; }

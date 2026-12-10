@@ -40,7 +40,6 @@ public class PlayerInventory
     public int PotionCount { get; private set; }
     public int RupeeCount { get; private set; }
     public int KeyCount { get; private set; }
-
     // Dungeon passives
     public bool HasMap { get; private set; }
     public bool HasCompass { get; private set; }

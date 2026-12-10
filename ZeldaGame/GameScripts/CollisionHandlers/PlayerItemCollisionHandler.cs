@@ -46,6 +46,7 @@ public static class PlayerItemCollisionHandler
                 player.Health = player.MaxHealth;
                 break;
             case HeartContainerItem:
+                player.MaxHealth += 2;
                 player.Health = player.MaxHealth;
                 break;
         }
