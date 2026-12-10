@@ -128,6 +128,17 @@ public class ItemSpriteFactory
         return new AnimatedSprite(link, cloudSourceRectangles, cloudFrameDuration);
     }
 
+    public ISprite CreateBlueCandleFlameSprite()
+    {
+        // Extract the flame frame from the link spritesheet
+        Rectangle[] flameSourceRectangles = [new Rectangle(191, 185, 16, 16), new Rectangle(191, 185, 16, 16)];
+        SpriteEffects[] flameFlipEffects = [SpriteEffects.None, SpriteEffects.FlipHorizontally];
+        double flameFrameDuration = 0.1;
+
+        // Return the animated flame sprite
+        return new AnimatedSprite(link, flameSourceRectangles, flameFrameDuration, flameFlipEffects);
+    }
+
     public ISprite CreateCompassSprite()
     {
         // Extract the compass frame from the spritesheet
