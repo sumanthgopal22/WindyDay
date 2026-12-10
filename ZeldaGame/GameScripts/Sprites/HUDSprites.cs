@@ -81,6 +81,7 @@ public class HUDSprites
         }
         DrawMap(spriteBatch);
         DrawLinkMarker(spriteBatch, currentRoomFile);
+        DrawCompassMarker(spriteBatch);
     }
 
     private void DrawFont(SpriteBatch spriteBatch, int destinationX, int destinationY, int choice)
@@ -258,5 +259,28 @@ public class HUDSprites
         );
 
         spriteBatch.Draw(pixel, markerRect, new Color(128, 208, 16));
+    }
+
+    private void DrawCompassMarker(SpriteBatch spriteBatch)
+    {
+        if (!player.Inventory.HasMap || !player.Inventory.HasCompass)
+        {
+            return;
+        }
+
+        // (5, 1) = NES Dungeon 1 Triforce room (use (2, 0) if your Triforce is in the top-center room)
+        Point compassGridPos = new Point(5, 1);
+
+        int nativeX = 32 + compassGridPos.X * 8 + 2;
+        int nativeY = 16 + compassGridPos.Y * 4;
+
+        Rectangle markerRect = new Rectangle(
+            nativeX * scale,
+            nativeY * scale,
+            3 * scale,
+            3 * scale
+        );
+
+        spriteBatch.Draw(pixel, markerRect, new Color(216, 40, 0));
     }
 }
