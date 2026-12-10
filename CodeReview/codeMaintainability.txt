@@ -41,6 +41,13 @@ One thing that sticks out is the sheer amount of rectangles maybe we can put a l
 that was nice is the fact all the methods seem to be useful and aren't dead or unused. So this would make our job easier with
 breaking it up. The methods are just long thats the why it takes up a lot of lines.
 
+Andrew Dome
+12/9/2026
+Sprint 5
+RoomDoorRules.cs
+I think this code is very well written and maintainable. The code is split up into clear functions with straightfoward uses for each one.
+The code is well split up and would be easy to update if necessary.
+
 Sam Van Oss
 12/9/2026
 Sprint 5
