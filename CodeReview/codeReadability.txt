@@ -66,3 +66,10 @@ Sprint 4
 GameplayScreen, specifically addition of configured layout and transitions, Max Nabring, Readability Review, 5 minutes
 Max's additions to this file are very readable, with great variable names and descriptive function names. Could benefit from 
 some extra comments, but overall very strong.
+
+Sumanth Gopal
+12/9/2026
+Sprint 5
+Achievements.cs
+Readability wise this code was super easy to follow along since it is pretty short compared to our other classes.
+It was easy to follow along and all the methods are labeled accordingly.

@@ -31,3 +31,12 @@ GameplayScreen, specifically addition of configured layout and transitions, Max 
 Max made very meaningful and maintainable additions to this file. He made it so each room of the dungeon had a set layout
 and so certain enemies and items spawned in certain locations. He also added the transition between rooms in the dungeon, which 
 despite seeming very complicated, seems well coded. Max's code is modular and easy to update, especially when looking for any bugs.
+
+Sumanth Gopal
+12/9/2026
+Sprint 5
+ItemSelectScreen.cs
+Maintainability wise the code is super long and difficult to read I think we need to break up this file into many files.
+One thing that sticks out is the sheer amount of rectangles maybe we can put a lot of that work in a seperate class. One thing
+that was nice is the fact all the methods seem to be useful and aren't dead or unused. So this would make our job easier with
+breaking it up. The methods are just long thats the why it takes up a lot of lines.
