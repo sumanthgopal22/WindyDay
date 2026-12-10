@@ -1,6 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections.Generic;
+using ZeldaGame.GameScripts.Achievements;
 using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.Tilemapping;
 
@@ -25,6 +28,20 @@ namespace ZeldaGame.GameScripts.Screens
         private readonly RoomCollisionResolver collisionResolver = new();
 
         private HUD hud;
+
+        // ---- Achievements ----
+        private readonly List<IAchievement> activeAchievements = new();
+        private SpriteFont achievementFont;
+        private Texture2D achievementPixel;
+        private const float AchievementSpacing = 8f;
+        private static readonly Vector2 AchievementStart = new Vector2(16f, 16f);
+
+        public static event Action<string> ItemCollected;
+
+        public static void NotifyItemCollected(string itemType)
+        {
+            ItemCollected?.Invoke(itemType);
+        }
 
         public GameplayScreen(Game1 game)
         {
@@ -57,11 +74,29 @@ namespace ZeldaGame.GameScripts.Screens
             roomManager.LoadRoom(LevelFile, game);
             hud = new HUD(game);
             hud.LoadContent(device);
+
+            achievementFont = content.Load<SpriteFont>("MIDELTANK_Demo");
+            achievementPixel = new Texture2D(device, 1, 1);
+            achievementPixel.SetData(new[] { Color.White });
+
+            ItemCollected -= OnItemCollected;
+            ItemCollected += OnItemCollected;
+        }
+
+        private void OnItemCollected(string itemType)
+        {
+            IAchievement achievement = AchievementCatalog.TryCreateForItem(itemType);
+            if (achievement != null)
+            {
+                activeAchievements.Add(achievement);
+            }
         }
 
         public void Update(GameTime gameTime)
         {
             float deltaSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            UpdateAchievements(deltaSeconds);
 
             if (roomManager.IsTransitioning)
             {
@@ -163,6 +198,30 @@ namespace ZeldaGame.GameScripts.Screens
             }
         }
 
+        private void UpdateAchievements(float deltaSeconds)
+        {
+            for (int i = activeAchievements.Count - 1; i >= 0; i--)
+            {
+                activeAchievements[i].Update(deltaSeconds);
+                if (activeAchievements[i].IsFinished)
+                {
+                    activeAchievements.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawAchievements(SpriteBatch spriteBatch)
+        {
+            if (achievementFont == null || achievementPixel == null) return;
+
+            Vector2 pos = AchievementStart;
+            foreach (IAchievement achievement in activeAchievements)
+            {
+                achievement.Draw(spriteBatch, pos, achievementFont, achievementPixel);
+                pos.Y += Achievement.ToastHeight + AchievementSpacing;
+            }
+        }
+
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
         {
             Draw(spriteBatch, gameTime, Vector2.Zero);
@@ -210,6 +269,10 @@ namespace ZeldaGame.GameScripts.Screens
             Matrix camera = Matrix.CreateTranslation(offset.X, offset.Y + HUDHeight, 0f) * scale;
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: camera);
             DrawRoom(spriteBatch, room, gameTime, drawPlayers);
+            if (drawPlayers)
+            {
+                DrawAchievements(spriteBatch);
+            }
             spriteBatch.End();
         }
 
@@ -264,6 +327,9 @@ namespace ZeldaGame.GameScripts.Screens
             game.PlayerTwo.Reset();
             LevelFile = roomFiles[0];
             roomManager.LoadRoom(LevelFile, game);
+
+            activeAchievements.Clear();
+            AchievementCatalog.Reset();
         }
     }
 }

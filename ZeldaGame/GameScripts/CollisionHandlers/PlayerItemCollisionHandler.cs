@@ -1,4 +1,5 @@
 using System;
+using ZeldaGame.GameScripts.Screens;
 
 namespace ZeldaGame;
 
@@ -6,7 +7,6 @@ public static class PlayerItemCollisionHandler
 {
     public static bool Handle(IPlayer player, IItem item)
     {
-        // Concrete items apply their effects
         switch (item)
         {
             case WoodenBoomerangItem:
@@ -50,7 +50,8 @@ public static class PlayerItemCollisionHandler
                 break;
         }
 
-        // Special items make Link hold them over his head
+        GameplayScreen.NotifyItemCollected(GetItemTypeKey(item));
+
         if (IsSpecialItem(item))
         {
             player.PickUpItem(item);
@@ -65,10 +66,7 @@ public static class PlayerItemCollisionHandler
             SoundManager.Instance.Play(Sfx.GetItem);
         }
 
-        // Mark item collected so the room removes it from its active list
         item.IsActive = false;
-
-        // So the game can end
         return item is TriforceShardItem;
     }
 
@@ -80,4 +78,24 @@ public static class PlayerItemCollisionHandler
             || item is TriforceShardItem
             || item is BlueCandleItem;
     }
+
+    private static string GetItemTypeKey(IItem item) => item switch
+    {
+        BlueCandleItem => "bluecandle",
+        BluePotionItem => "bluepotion",
+        BombItem => "bomb",
+        BowItem => "bow",
+        ClockItem => "clock",
+        CompassItem => "compass",
+        FairyItem => "fairy",
+        HeartContainerItem => "heartcontainer",
+        HeartItem => "heart",
+        MapItem => "map",
+        NormalKeyItem => "key",
+        RupeeItem => "rupee",
+        TriforceShardItem => "triforce",
+        WoodenArrowItem => "woodenarrow",
+        WoodenBoomerangItem => "woodenboomerang",
+        _ => null
+    };
 }
