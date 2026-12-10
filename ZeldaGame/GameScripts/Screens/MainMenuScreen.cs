@@ -106,10 +106,6 @@ namespace ZeldaGame
             {
                 ExecuteSelected();
             }
-            else if (IsKeyPressed(currentKeyboardState, Keys.E))
-            {
-                SoundManager.Instance.ToggleMute();
-            }
 
             _previousKeyboardState = currentKeyboardState;
         }
