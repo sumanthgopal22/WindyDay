@@ -17,7 +17,7 @@ public class EnemyDeathEffect : IGameObject
 
     public EnemyDeathEffect(Vector2 enemyCenter)
     {
-        poofSprite = ItemSpriteFactory.Instance.CreateBombExplosionEffectSprite();
+        poofSprite = EnemySpriteFactory.Instance.CreateEnemyDeathEffectSprite();
 
         Vector2 halfPoofSize = poofSprite.Size / 2;
         position = enemyCenter - halfPoofSize;

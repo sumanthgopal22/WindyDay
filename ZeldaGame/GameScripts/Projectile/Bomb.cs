@@ -29,7 +29,7 @@ public class Bomb : IProjectile
     public Bomb(Vector2 position)
     {
         bombSprite = ItemSpriteFactory.Instance.CreateBombSprite();
-        explosionEffect = ItemSpriteFactory.Instance.CreateBombExplosionEffectSprite();
+        explosionEffect = ItemSpriteFactory.Instance.CreateCloudEffectSprite();
         this.position = position - bombSprite.Size / 2;
         hasExploded = false;
         isFinished = false;

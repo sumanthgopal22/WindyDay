@@ -91,6 +91,12 @@ namespace ZeldaGame.GameScripts.Screens
                 }
             }
 
+            // Enemies cant be touched until spawn
+            if (entities.IsSpawning)
+            {
+                return;
+            }
+
             foreach (IEnemy enemy in entities.Enemies)
             {
                 foreach (IPlayer player in players)

@@ -8,9 +8,7 @@ public class ItemSpriteFactory
 {
     private Texture2D items;
     private Texture2D link;
-
     public static ItemSpriteFactory Instance { get; } = new ItemSpriteFactory();
-
     private ItemSpriteFactory() { }
 
     public void LoadTextures()
@@ -115,19 +113,19 @@ public class ItemSpriteFactory
         return new NonAnimatedSprite(items, bombSourceRectangle);
     }
 
-    public ISprite CreateBombExplosionEffectSprite()
+    public ISprite CreateCloudEffectSprite()
     {
-        // Extract bomb explosion frames from link spritesheet
-        Rectangle[] explosionSourceRectangles =
+        // Extract cloud frames from link spritesheet
+        Rectangle[] cloudSourceRectangles =
         [
             new Rectangle(138, 185, 16, 16),
             new Rectangle(155, 185, 16, 16),
             new Rectangle(172, 185, 16, 16)
         ];
-        double explosionFrameDuration = 0.1;
+        double cloudFrameDuration = 0.1;
 
         // Return the animated explosion sprite
-        return new AnimatedSprite(link, explosionSourceRectangles, explosionFrameDuration);
+        return new AnimatedSprite(link, cloudSourceRectangles, cloudFrameDuration);
     }
 
     public ISprite CreateCompassSprite()

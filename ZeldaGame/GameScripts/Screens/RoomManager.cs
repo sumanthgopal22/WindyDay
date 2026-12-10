@@ -12,6 +12,10 @@ namespace ZeldaGame.GameScripts.Screens
         public List<IItem> Items { get; } = new();
         public List<IProjectile> Projectiles { get; } = new();
         public List<EnemyDeathEffect> DeathEffects { get; } = new();
+        public List<EnemySpawnEffect> SpawnEffects { get; } = new();
+
+        // Enemies stay hidden and frozen until their spawn clouds finish
+        public bool IsSpawning => SpawnEffects.Count > 0;
         public List<Vector2> SpawnPositions { get; } = new();
     }
 
@@ -103,6 +107,18 @@ namespace ZeldaGame.GameScripts.Screens
         public void ActivateRoom(RoomState room)
         {
             CurrentRoom = room;
+            StartSpawnEffects(room);
+        }
+
+        // Plays a spawn cloud over every enemy in the room as Link enters it
+        private static void StartSpawnEffects(RoomState room)
+        {
+            room.Entities.SpawnEffects.Clear();
+            foreach (IEnemy enemy in room.Entities.Enemies)
+            {
+                Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
+                room.Entities.SpawnEffects.Add(new EnemySpawnEffect(enemyCenter));
+            }
         }
 
         public void UpdateCooldowns(float deltaSeconds)

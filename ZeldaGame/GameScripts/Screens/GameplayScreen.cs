@@ -105,9 +105,22 @@ namespace ZeldaGame.GameScripts.Screens
 
             RoomEntities entities = currentRoom.Entities;
 
-            foreach (IEnemy enemy in entities.Enemies)
+            for (int i = entities.SpawnEffects.Count - 1; i >= 0; i--)
             {
-                enemy.Update(gameTime);
+                EnemySpawnEffect spawnEffect = entities.SpawnEffects[i];
+                spawnEffect.Update(gameTime);
+                if (spawnEffect.IsFinished)
+                {
+                    entities.SpawnEffects.RemoveAt(i);
+                }
+            }
+
+            if (!entities.IsSpawning)
+            {
+                foreach (IEnemy enemy in entities.Enemies)
+                {
+                    enemy.Update(gameTime);
+                }
             }
 
             foreach (IItem item in entities.Items)
@@ -137,7 +150,7 @@ namespace ZeldaGame.GameScripts.Screens
 
             collisionResolver.Resolve(game, currentRoom);
 
-            // Does the 'poof' effect when a enemy dies
+            // Does effect when a enemy dies
             foreach (IEnemy enemy in entities.Enemies)
             {
                 if (!enemy.IsAlive)
@@ -221,9 +234,19 @@ namespace ZeldaGame.GameScripts.Screens
                 projectile.Draw(gameTime);
             }
 
-            foreach (IEnemy enemy in room.Entities.Enemies)
+            // Hide enemies while their room scrolls in and while their spawn clouds play
+            bool enemiesVisible = room == roomManager.CurrentRoom && !room.Entities.IsSpawning;
+            if (enemiesVisible)
             {
-                enemy.Draw(gameTime);
+                foreach (IEnemy enemy in room.Entities.Enemies)
+                {
+                    enemy.Draw(gameTime);
+                }
+            }
+
+            foreach (EnemySpawnEffect spawnEffect in room.Entities.SpawnEffects)
+            {
+                spawnEffect.Draw(gameTime);
             }
 
             foreach (EnemyDeathEffect deathEffect in room.Entities.DeathEffects)
