@@ -73,3 +73,10 @@ Sprint 5
 Achievements.cs
 Readability wise this code was super easy to follow along since it is pretty short compared to our other classes.
 It was easy to follow along and all the methods are labeled accordingly.
+
+Sam Van Oss
+12/9/2026
+Sprint 5
+RoomDoorRules.cs, Sumanth Gopal, Readability Review, 8 minutes
+This code was very readable, as it had comments to clarify specific things and had descriptive names for methods
+and variables. The readability made it easy to understand what the code is accomplishing.

@@ -40,3 +40,11 @@ Maintainability wise the code is super long and difficult to read I think we nee
 One thing that sticks out is the sheer amount of rectangles maybe we can put a lot of that work in a seperate class. One thing
 that was nice is the fact all the methods seem to be useful and aren't dead or unused. So this would make our job easier with
 breaking it up. The methods are just long thats the why it takes up a lot of lines.
+
+Sam Van Oss
+12/9/2026
+Sprint 5
+HUDSprites.cs, Andrew Dome, Maintainability Review
+In terms of maintainability, this code is pretty long and there's a lot going on, so trying to update specific things
+would not be very easy. Every Draw method is important, but I think refactoring them into multiple files and having this one
+just contain the LoadContent() and main Draw() method would be a good idea.
