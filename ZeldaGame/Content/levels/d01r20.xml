@@ -26,6 +26,9 @@
 		0672 0673 0674 0675 0676 0677 0678 0679 0680 0681 0682 0683 0684 0685 1188 1189 1190 1191 0690 0691 0692 0693 0694 0695 0696 0697 0698 0699 0700 0701 0702 0703
 	</Tiles>
 	<Enemies />
+	<Items>
+		<Item type="Triforce" x="492" y="334" />
+	</Items>
 	<Items />
 	<Doors>
 		<Door direction="Left" destination="levels/d01r19.xml" triggerX="128" triggerY="320" triggerWidth="64" triggerHeight="64" arrivalX="800" arrivalY="320" />
