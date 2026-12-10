@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame;
 
@@ -23,6 +24,7 @@ public interface IPlayer : ICollidable
     new Rectangle BoundingBox { get; }
     Rectangle WallBoundingBox { get; }
     Vector2 Position { get; set; }
+    SpriteDirection FacingDirection { get; }
     
     void CancelMovement();
     void MoveRight();

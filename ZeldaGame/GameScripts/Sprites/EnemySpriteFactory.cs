@@ -9,6 +9,7 @@ public class EnemySpriteFactory
 {
     private Texture2D dungeonEnemies;
     private Texture2D bossEnemies;
+    private Texture2D enemyDeathEffect;
     public static EnemySpriteFactory Instance { get; } = new EnemySpriteFactory();
 
     private EnemySpriteFactory() { }
@@ -18,6 +19,23 @@ public class EnemySpriteFactory
         // Load enemy spritesheets
         dungeonEnemies = Core.Content.Load<Texture2D>("spritesheets/Dungeon_Enemies");
         bossEnemies = Core.Content.Load<Texture2D>("spritesheets/Boss_Enemies");
+        enemyDeathEffect = Core.Content.Load<Texture2D>("spritesheets/EnemyDeathEffect");
+    }
+
+    // Enemy Effects //
+
+    public ISprite CreateEnemyDeathEffectSprite()
+    {
+        Rectangle[] deathSourceRectangles =
+        [
+            new Rectangle(0, 0, 15, 16),
+            new Rectangle(16, 0, 15, 16),
+            new Rectangle(32, 0, 15, 16),
+            new Rectangle(48, 0, 15, 16)
+        ];
+        double deathFrameDuration = 0.075;
+
+        return new AnimatedSprite(enemyDeathEffect, deathSourceRectangles, deathFrameDuration);
     }
 
     // Dungeon Enemies //
@@ -92,6 +110,16 @@ public class EnemySpriteFactory
 
         // Return the animated stalfos sprite
         return new AnimatedSprite(dungeonEnemies, stalfosSourceRectangles, stalfosFrameDuration, stalfosFlipEffects);
+    }
+
+    public ISprite CreateZolSprite()
+    {
+        // Extract zol frames from spritesheet and set a frame duration
+        Rectangle[] zolSourceRectangles = [new Rectangle(77, 11, 16, 16), new Rectangle(94, 11, 16, 16)];
+        double zolFrameDuration = 0.1;
+
+        // Return the animated zol sprite
+        return new AnimatedSprite(dungeonEnemies, zolSourceRectangles, zolFrameDuration);
     }
 
     // Boss Enemies //

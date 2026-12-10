@@ -12,6 +12,10 @@ namespace ZeldaGame.GameScripts.Screens
         public List<IItem> Items { get; } = new();
         public List<IProjectile> Projectiles { get; } = new();
         public List<EnemyDeathEffect> DeathEffects { get; } = new();
+        public List<EnemySpawnEffect> SpawnEffects { get; } = new();
+
+        // Enemies stay hidden and frozen until their spawn clouds finish
+        public bool IsSpawning => SpawnEffects.Count > 0;
         public List<Vector2> SpawnPositions { get; } = new();
     }
 
@@ -103,6 +107,18 @@ namespace ZeldaGame.GameScripts.Screens
         public void ActivateRoom(RoomState room)
         {
             CurrentRoom = room;
+            StartSpawnEffects(room);
+        }
+
+        // Plays a spawn cloud over every enemy in the room as Link enters it
+        private static void StartSpawnEffects(RoomState room)
+        {
+            room.Entities.SpawnEffects.Clear();
+            foreach (IEnemy enemy in room.Entities.Enemies)
+            {
+                Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
+                room.Entities.SpawnEffects.Add(new EnemySpawnEffect(enemyCenter));
+            }
         }
 
         public void UpdateCooldowns(float deltaSeconds)
@@ -118,11 +134,17 @@ namespace ZeldaGame.GameScripts.Screens
                 return false;
             }
 
+            // Link can't leave until every killable enemy in the room is dead
+            if (RoomDoorRules.HasKillableEnemiesLeft(CurrentRoom))
+            {
+                return false;
+            }
+
             foreach (RoomDoor door in CurrentRoom.Tilemap.Doors)
             {
-                bool playerAtDoor = IsPlayerCenteredInDoorway(door, game.Player.BoundingBox.Center)
+                bool playerAtDoor = RoomDoorRules.IsPlayerEnteringDoorway(door, game.Player)
                     || (game.IsTwoPlayerMode
-                        && IsPlayerCenteredInDoorway(door, game.PlayerTwo.BoundingBox.Center));
+                        && RoomDoorRules.IsPlayerEnteringDoorway(door, game.PlayerTwo));
                 bool isBlockedReturnDoor = door.Destination == blockedDoorDestination
                     && door.Direction == blockedDoorDirection;
 
@@ -139,6 +161,17 @@ namespace ZeldaGame.GameScripts.Screens
                 if (!playerAtDoor)
                 {
                     continue;
+                }
+
+                // Locked doors need a key; using one opens the door for good
+                if (RoomDoorRules.IsDoorLocked(CurrentRoom.Tilemap, door))
+                {
+                    if (!game.Player.Inventory.TryUseKey())
+                    {
+                        continue;
+                    }
+
+                    RoomDoorRules.UnlockDoor(CurrentRoom.Tilemap, door);
                 }
 
                 ActiveTransition = new RoomTransition
@@ -184,6 +217,11 @@ namespace ZeldaGame.GameScripts.Screens
         public bool TryTriggerTrap(Game1 game)
         {
             if (CurrentRoom?.Tilemap?.TrapDoors == null || trapCooldownRemaining > 0f)
+            {
+                return false;
+            }
+
+            if (RoomDoorRules.HasKillableEnemiesLeft(CurrentRoom))
             {
                 return false;
             }
@@ -283,13 +321,6 @@ namespace ZeldaGame.GameScripts.Screens
             Vector2 sourceOffset = GetTransitionMovement(ActiveTransition.Door.Direction, progress) + screenOffset;
             Vector2 destinationOffset = GetTransitionStartOffset(ActiveTransition.Door.Direction) + sourceOffset;
             return (progress, sourceOffset, destinationOffset);
-        }
-
-        private static bool IsPlayerCenteredInDoorway(RoomDoor door, Point playerCenter)
-        {
-            Rectangle activationBounds = door.TriggerBounds;
-            activationBounds.Inflate(-16, -16);
-            return activationBounds.Contains(playerCenter);
         }
 
         private static Vector2 GetTransitionMovement(DoorDirection direction, float progress)

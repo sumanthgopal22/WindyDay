@@ -63,8 +63,10 @@ public class Player : IPlayer
     }
 
     private SpriteDirection finalDirection;
+    public SpriteDirection FacingDirection => finalDirection;
     private Boomerang activeBoomerang;
     private Arrow activeArrow;
+    private Flame activeFlame;
     private Bomb bomb;
     private IItem heldItem;
     private readonly Color spriteTint;
@@ -191,12 +193,13 @@ public class Player : IPlayer
                 break;
 
             case EquippableItem.BlueCandle:
-                if (!Inventory.HasBlueCandle)
+                // Only one flame can be burning at a time
+                if (!Inventory.HasBlueCandle || (activeFlame != null && activeFlame.IsActive))
                 {
                     return;
                 }
 
-                // Spawn flame projectile here once implemented
+                UseBlueCandle();
                 sprite.PlayAction(LinkSpriteAction.UseItem);
                 ChangeState(new UsingItemLinkState(this));
                 break;
@@ -255,6 +258,14 @@ public class Player : IPlayer
         ProjectileSpawned?.Invoke(activeArrow);
     }
 
+    public void UseBlueCandle()
+    {
+        Vector2 linkCenter = position + sprite.Size / 2;
+        Vector2 flameStart = linkCenter + DirectionHelper.ToVector(finalDirection) * sprite.Size;
+        activeFlame = new Flame(flameStart, finalDirection);
+        ProjectileSpawned?.Invoke(activeFlame);
+    }
+
     public void PlaceBomb()
     {
         Vector2 linkCenter = position + sprite.Size / 2;
@@ -311,8 +322,7 @@ public class Player : IPlayer
         TakeDamage();
     }
 
-    // Like the original, the shield only blocks when Link is facing the attack
-    // and isn't busy swinging his sword or using an item
+    // Shield only blocks when Link is facing the attack
     private bool IsShieldFacing(IProjectile projectile)
     {
         if (IsSwingingSword || IsUsingItem)

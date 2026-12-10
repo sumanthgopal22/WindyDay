@@ -24,6 +24,7 @@ public abstract class BaseEnemy : IEnemy
     public bool IsCollidable { get; set; } = true;
     public bool IsAlive { get; set; } = true;
     public double Health { get; set; }
+    public virtual bool IsKillable => true;
 
     public Rectangle BoundingBox
     {
@@ -36,7 +37,7 @@ public abstract class BaseEnemy : IEnemy
         Health = health;
     }
 
-    // ---- Things each enemy must fill in ----
+    // ---- Things each enemy NEED to fill in ----
 
     // The sprite to draw right now
     protected abstract ISprite Sprite { get; }
@@ -53,7 +54,7 @@ public abstract class BaseEnemy : IEnemy
         get { return true; }
     }
 
-    // Like the original, the boomerang only stuns most enemies.
+    // The boomerang only stuns most enemies.
     // Weak enemies (Keese and Gel) override this to take damage from it instead.
     protected virtual bool BoomerangDoesDamage
     {
@@ -73,8 +74,6 @@ public abstract class BaseEnemy : IEnemy
         direction = RandomDirection();
         stepsTaken = 0;
     }
-
-    // ---- Shared behavior ----
 
     public void OnCollideWithObject(ICollidable target, CollisionSide side)
     {
@@ -147,8 +146,6 @@ public abstract class BaseEnemy : IEnemy
             Sprite.Draw(gameTime, position);
         }
     }
-
-    // ---- Helpers enemies can use in UpdateBehavior ----
 
     protected void WalkAndTurnRandomly(int stepsBeforeTurning)
     {
