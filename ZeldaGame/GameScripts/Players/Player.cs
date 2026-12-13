@@ -66,6 +66,7 @@ public class Player : IPlayer
     public SpriteDirection FacingDirection => finalDirection;
     private Boomerang activeBoomerang;
     private Arrow activeArrow;
+    private SwordBeam activeSwordBeam;
     private Flame activeFlame;
     private Bomb bomb;
     private IItem heldItem;
@@ -290,8 +291,25 @@ public class Player : IPlayer
         SoundManager.Instance.Play(Sfx.SwordSlash);
 
         // Spawn the sword's hitbox so it can damage enemies during the swing
-        Sword sword = new Sword(this, position, sprite.Size, finalDirection);
+        bool beamAlreadyFlying = activeSwordBeam != null && activeSwordBeam.IsActive;
+        Sword sword = new Sword(this, position, sprite.Size, finalDirection, beamAlreadyFlying);
         ProjectileSpawned?.Invoke(sword);
+
+        if (sword.Beam != null)
+        {
+            activeSwordBeam = sword.Beam;
+            ProjectileSpawned?.Invoke(activeSwordBeam);
+            SoundManager.Instance.Play(Sfx.SwordShoot);
+        }
+    }
+
+    public void ClearProjectiles()
+    {
+        activeBoomerang = null;
+        activeArrow = null;
+        activeSwordBeam = null;
+        activeFlame = null;
+        bomb = null;
     }
 
     public void OnCollideWithEnemy(ICollidable target, CollisionSide side)
@@ -428,9 +446,7 @@ public class Player : IPlayer
         IsSwingingSword = false;
         IsIdle = true;
         heldItem = null;
-        activeBoomerang = null;
-        activeArrow = null;
-        bomb = null;
+        ClearProjectiles();
         movement = Vector2.Zero;
         finalDirection = SpriteDirection.Down;
         MaxHealth = 6;

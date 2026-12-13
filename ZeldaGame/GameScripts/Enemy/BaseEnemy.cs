@@ -37,17 +37,12 @@ public abstract class BaseEnemy : IEnemy
         Health = health;
     }
 
-    // ---- Things each enemy NEED to fill in ----
-
     // The sprite to draw right now
     protected abstract ISprite Sprite { get; }
 
     public abstract void LoadContent();
 
-    // What the enemy does each frame (walk, attack, etc.) when it isn't being knocked back
     protected abstract void UpdateBehavior(GameTime gameTime);
-
-    // ---- Things an enemy can change if it needs to ----
 
     protected virtual bool CanBeKnockedBack
     {
@@ -63,7 +58,6 @@ public abstract class BaseEnemy : IEnemy
 
     public virtual void Attack()
     {
-        // Most enemies only hurt Link by touching him
     }
 
     // By default, step back out of the wall and pick a new random direction
@@ -123,7 +117,6 @@ public abstract class BaseEnemy : IEnemy
 
         if (knockback.IsActive)
         {
-            // While being knocked back, the enemy only slides and does nothing else
             position += knockback.Update();
         }
         else if (stun.IsStunned)
@@ -135,7 +128,6 @@ public abstract class BaseEnemy : IEnemy
             UpdateBehavior(gameTime);
         }
 
-        // Keeps animating even while stunned or knocked back
         Sprite.Update(gameTime);
     }
 

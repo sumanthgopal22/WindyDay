@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame;
 
@@ -96,5 +97,37 @@ public class LinkSpriteFactory
             PickUpDuration,
             DamageDuration,
             tint);
+    }
+
+    // How long each colour of the sword beam shows before switching to the next
+    private const double SwordBeamFlashDuration = 0.05;
+
+    public ISprite CreateSwordBeamSprite(SpriteDirection direction)
+    {
+        Rectangle[] verticalFrames =
+        [
+            new Rectangle(1, 154, 7, 16),
+            new Rectangle(36, 154, 7, 16),
+            new Rectangle(71, 154, 7, 16)
+        ];
+
+        Rectangle[] horizontalFrames =
+        [
+            new Rectangle(10, 159, 16, 7),
+            new Rectangle(45, 159, 16, 7),
+            new Rectangle(80, 159, 16, 7)
+        ];
+
+        switch (direction)
+        {
+            case SpriteDirection.Up:
+                return new AnimatedSprite(link, verticalFrames, SwordBeamFlashDuration);
+            case SpriteDirection.Down:
+                return new AnimatedSprite(link, verticalFrames, SwordBeamFlashDuration, SpriteEffects.FlipVertically);
+            case SpriteDirection.Left:
+                return new AnimatedSprite(link, horizontalFrames, SwordBeamFlashDuration, SpriteEffects.FlipHorizontally);
+            default: // Right
+                return new AnimatedSprite(link, horizontalFrames, SwordBeamFlashDuration);
+        }
     }
 }
