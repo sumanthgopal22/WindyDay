@@ -28,8 +28,12 @@ public class Sword : IProjectile
 
     public Rectangle BoundingBox { get { return hitbox; } }
 
-    // Link can't move while swinging, so the hitbox is worked out once when the swing starts
-    public Sword(IPlayer link, Vector2 linkPosition, Vector2 linkSize, SpriteDirection facing)
+    // The sword Link shoots this swing, or null if he can't shoot one
+    public SwordBeam Beam { get; }
+
+    // Link can't move while swinging, so the hitbox is worked out once when the swing starts.
+    // beamAlreadyFlying: like the original, only one beam can be on screen at a time
+    public Sword(IPlayer link, Vector2 linkPosition, Vector2 linkSize, SpriteDirection facing, bool beamAlreadyFlying)
     {
         this.link = link;
 
@@ -52,6 +56,13 @@ public class Sword : IProjectile
             default: // Right
                 hitbox = new Rectangle(linkLeft + linkWidth, linkTop, (int)BladeLengthSideways, linkHeight);
                 break;
+        }
+
+        // Full hearts means the sword shoots a beam, starting from where the blade is
+        bool hasFullHealth = link.Health >= link.MaxHealth;
+        if (hasFullHealth && !beamAlreadyFlying)
+        {
+            Beam = new SwordBeam(hitbox.Center.ToVector2(), facing);
         }
     }
 

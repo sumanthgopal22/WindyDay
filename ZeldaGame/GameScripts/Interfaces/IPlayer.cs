@@ -36,6 +36,8 @@ public interface IPlayer : ICollidable
     void DropHeldItem();
 
     void SwingSword();
+    // Forget any projectiles Link has out, e.g. when he leaves the room they were in
+    void ClearProjectiles();
     void UpdateSprite(GameTime gameTime);
     void ResetSprite();
     void LoadContent();

@@ -70,6 +70,7 @@ namespace ZeldaGame.GameScripts.Screens
         {
             System.Diagnostics.Debug.WriteLine($"Active Room: {levelFile}");
             ClearDoorReturnLock();
+            LeaveRoom(CurrentRoom, game);
             RoomState room = GetOrCreateRoom(levelFile);
             ActivateRoom(room);
             game.Player.Position = spawner.GetSafePlayerSpawnPosition(room, game.Player);
@@ -108,6 +109,18 @@ namespace ZeldaGame.GameScripts.Screens
         {
             CurrentRoom = room;
             StartSpawnEffects(room);
+        }
+
+        private static void LeaveRoom(RoomState room, Game1 game)
+        {
+            if (room == null)
+            {
+                return;
+            }
+
+            room.Entities.Projectiles.RemoveAll(projectile => !projectile.isHostile);
+            game.Player.ClearProjectiles();
+            game.PlayerTwo.ClearProjectiles();
         }
 
         // Plays a spawn cloud over every enemy in the room as Link enters it
@@ -174,6 +187,7 @@ namespace ZeldaGame.GameScripts.Screens
                     RoomDoorRules.UnlockDoor(CurrentRoom.Tilemap, door);
                 }
 
+                LeaveRoom(CurrentRoom, game);
                 ActiveTransition = new RoomTransition
                 {
                     Source = CurrentRoom,
@@ -239,6 +253,7 @@ namespace ZeldaGame.GameScripts.Screens
                 }
 
                 trapCooldownRemaining = TrapCooldownDuration;
+                LeaveRoom(room, game);
 
                 RoomState destination = GetOrCreateRoom(trap.Destination);
                 ActivateRoom(destination);
