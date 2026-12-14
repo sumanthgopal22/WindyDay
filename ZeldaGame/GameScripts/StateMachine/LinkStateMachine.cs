@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
+using System;
 using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.StateMachine.LinkStates;
-using System;
 
 namespace ZeldaGame.GameScripts.StateMachine
 {

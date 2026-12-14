@@ -1,3 +1,4 @@
+using ZeldaGame.GameScripts.Audio;
 using ZeldaGame.GameScripts.Interfaces;
 
 namespace ZeldaGame.GameScripts.Commands

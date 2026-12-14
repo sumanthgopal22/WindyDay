@@ -1,10 +1,14 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using ZeldaGame.GameScripts.Achievements;
+using ZeldaGame.GameScripts.Enemies.EnemyEffects;
+using ZeldaGame.GameScripts.HUD;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Level;
+using ZeldaGame.GameScripts.Players;
 using ZeldaGame.GameScripts.Tilemapping;
 
 namespace ZeldaGame.GameScripts.Screens
@@ -27,7 +31,7 @@ namespace ZeldaGame.GameScripts.Screens
         private readonly RoomManager roomManager;
         private readonly RoomCollisionResolver collisionResolver = new();
 
-        private HUD hud;
+        private HeadsUpDisplay hud;
 
         // ---- Achievements ----
         private readonly List<IAchievement> activeAchievements = new();
@@ -72,10 +76,10 @@ namespace ZeldaGame.GameScripts.Screens
         public void LoadContent(ContentManager content, GraphicsDevice device)
         {
             roomManager.LoadRoom(LevelFile, game);
-            hud = new HUD(game);
+            hud = new HeadsUpDisplay(game);
             hud.LoadContent(device);
 
-            achievementFont = content.Load<SpriteFont>("MIDELTANK_Demo");
+            achievementFont = content.Load<SpriteFont>("font/MIDELTANK_Demo");
             achievementPixel = new Texture2D(device, 1, 1);
             achievementPixel.SetData(new[] { Color.White });
 

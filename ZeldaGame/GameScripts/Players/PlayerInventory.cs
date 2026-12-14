@@ -1,6 +1,7 @@
 using System;
+using ZeldaGame.GameScripts.Projectiles;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Players;
 
 public enum EquippableItem
 {

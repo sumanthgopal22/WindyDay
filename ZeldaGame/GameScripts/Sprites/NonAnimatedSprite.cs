@@ -1,9 +1,10 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary;
-using ZeldaGame.GameScripts.Sprites;
+using ZeldaGame.GameScripts.Common;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Sprites;
 
 public class NonAnimatedSprite : ISprite
 {

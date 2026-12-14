@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Audio;
 
 public class SoundManager
 {
@@ -55,9 +55,9 @@ public class SoundManager
         boomerangThrow = content.Load<SoundEffect>("sounds/The Legend of Zelda Cartoon Sound Effects Magical Boomerang Thrown");
         hurt = content.Load<SoundEffect>("sounds/The Legend of Zelda Cartoon Sound Effects Player Hurt");
         shieldDeflect = content.Load<SoundEffect>("sounds/The Legend of Zelda Cartoon Sound Effects Shield Deflecting");
-        menuNavigate = content.Load<SoundEffect>("Blip7");
+        menuNavigate = content.Load<SoundEffect>("sounds/Blip7");
 
-        mainMenuMusic = content.Load<Song>("MainMenuMusic");
+        mainMenuMusic = content.Load<Song>("sounds/MainMenuMusic");
     }
 
     public void PlayMainMenuMusic(float volume = 0.4f, bool isRepeating = true)

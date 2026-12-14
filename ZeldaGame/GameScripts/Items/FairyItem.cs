@@ -1,7 +1,8 @@
 using Microsoft.Xna.Framework;
 using MonoGameLibrary;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Items;
 
 public class FairyItem : IItem
 {

@@ -1,9 +1,9 @@
 using System;
 using Microsoft.Xna.Framework;
-using ZeldaGame.GameScripts.Interfaces;
-using ZeldaGame.GameScripts.Sprites;
+using ZeldaGame.GameScripts.Common;
+using ZeldaGame.GameScripts.Players;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Interfaces;
 
 public interface IPlayer : ICollidable
 {

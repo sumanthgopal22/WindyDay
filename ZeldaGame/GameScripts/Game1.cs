@@ -3,13 +3,16 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
-using ZeldaGame.GameScripts.Interfaces;
-using ZeldaGame.GameScripts.Screens;
-using ZeldaGame.GameScripts.StateMachine;
+using ZeldaGame.GameScripts.Audio;
 using ZeldaGame.GameScripts.Commands;
+using ZeldaGame.GameScripts.Controllers;
+using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Players;
+using ZeldaGame.GameScripts.Screens;
+using ZeldaGame.GameScripts.Sprites;
+using ZeldaGame.GameScripts.StateMachine;
 
-
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts;
 
 public class Game1 : Core
 {

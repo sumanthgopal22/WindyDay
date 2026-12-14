@@ -1,4 +1,4 @@
-﻿using ZeldaGame.GameScripts.Sprites;
+using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame.GameScripts.Interfaces
 {

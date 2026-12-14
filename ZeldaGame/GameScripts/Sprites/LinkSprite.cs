@@ -2,11 +2,10 @@ using System.Runtime.Serialization.Formatters;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary;
+using ZeldaGame.GameScripts.Common;
 using ZeldaGame.GameScripts.Interfaces;
-using ZeldaGame.GameScripts.Sprites;
-using ZeldaGame.GameScripts.StateMachine;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Sprites;
 
 public class LinkSprite : IActionSprite
 {

@@ -1,6 +1,7 @@
 using System;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Commands;
 
 public sealed class ConditionalCommand : ICommand
 {

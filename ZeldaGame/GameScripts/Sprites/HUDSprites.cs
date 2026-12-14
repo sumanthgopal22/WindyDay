@@ -2,8 +2,12 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameLibrary;
+using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Level;
+using ZeldaGame.GameScripts.Players;
+using ZeldaGame.GameScripts.Projectiles;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Sprites;
 
 public class HUDSprites
 {
