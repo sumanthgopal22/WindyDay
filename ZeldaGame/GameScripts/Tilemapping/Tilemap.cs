@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using ZeldaGame.GameScripts.Sprites;
 
 namespace ZeldaGame.GameScripts.Tilemapping
 {

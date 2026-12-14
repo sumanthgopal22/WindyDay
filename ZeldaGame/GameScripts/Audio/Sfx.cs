@@ -1,4 +1,4 @@
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Audio;
 
 public enum Sfx
 {

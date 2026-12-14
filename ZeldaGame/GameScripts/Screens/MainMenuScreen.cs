@@ -4,10 +4,11 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using ZeldaGame.GameScripts.Audio;
 using ZeldaGame.GameScripts.Commands;
 using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame
+namespace ZeldaGame.GameScripts.Screens
 {
     public class MainMenuScreen : IScreen
     {
@@ -74,9 +75,9 @@ namespace ZeldaGame
 
         public void LoadContent(ContentManager content, GraphicsDevice device = null)
         {
-            _titleFont = content.Load<SpriteFont>("MIDELTANK_Demo");
-            _itemFont = content.Load<SpriteFont>("AppleGaramond");
-            _background = content.Load<Texture2D>("zelda_bg");
+            _titleFont = content.Load<SpriteFont>("font/MIDELTANK_Demo");
+            _itemFont = content.Load<SpriteFont>("font/AppleGaramond");
+            _background = content.Load<Texture2D>("background/zelda_bg");
 
             GraphicsDevice targetDevice = device ?? ((IGraphicsDeviceService)content.ServiceProvider.GetService(typeof(IGraphicsDeviceService)))?.GraphicsDevice;
 

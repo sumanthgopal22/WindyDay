@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Items;
 
 public class WoodenArrowItem : IItem
 {

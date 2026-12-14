@@ -2,7 +2,11 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using ZeldaGame.GameScripts.HUD;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Level;
+using ZeldaGame.GameScripts.Players;
+using ZeldaGame.GameScripts.Projectiles;
 
 namespace ZeldaGame.GameScripts.Screens
 {
@@ -12,7 +16,7 @@ namespace ZeldaGame.GameScripts.Screens
         private Texture2D hudSpriteSheet;
         private Texture2D pixel;
         private Texture2D background;
-        private HUD hud;
+        private HeadsUpDisplay hud;
 
         private const float Scale = 4f;
         private const int GridColumns = 4;
@@ -282,7 +286,7 @@ namespace ZeldaGame.GameScripts.Screens
 
             pixel = new Texture2D(device, 1, 1);
             pixel.SetData(new[] { Color.White });
-            hud = new HUD(game);
+            hud = new HeadsUpDisplay(game);
             hud.LoadContent(device);
         }
 

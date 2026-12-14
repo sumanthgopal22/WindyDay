@@ -22,7 +22,7 @@ namespace ZeldaGame.GameScripts.Screens
 
         public void LoadContent(ContentManager content, GraphicsDevice device)
         {
-            font = content.Load<SpriteFont>("AppleGaramond");
+            font = content.Load<SpriteFont>("font/AppleGaramond");
         }
 
         public void Update(GameTime gameTime)

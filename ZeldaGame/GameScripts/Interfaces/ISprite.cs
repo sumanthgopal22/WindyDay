@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework;
-using ZeldaGame.GameScripts.Sprites;
+using ZeldaGame.GameScripts.Common;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Interfaces;
 
 public interface ISprite
 {

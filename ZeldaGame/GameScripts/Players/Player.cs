@@ -1,12 +1,15 @@
 using System;
 using Microsoft.Xna.Framework;
 using MonoGameLibrary;
+using ZeldaGame.GameScripts.Audio;
+using ZeldaGame.GameScripts.Common;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Projectiles;
 using ZeldaGame.GameScripts.Sprites;
 using ZeldaGame.GameScripts.StateMachine;
 using ZeldaGame.GameScripts.StateMachine.LinkStates;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Players;
 
 public class Player : IPlayer
 {

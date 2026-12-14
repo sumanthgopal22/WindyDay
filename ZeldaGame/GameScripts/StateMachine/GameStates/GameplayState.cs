@@ -1,6 +1,8 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using ZeldaGame.GameScripts.Interfaces;
+using ZeldaGame.GameScripts.Players;
+using ZeldaGame.GameScripts.Screens;
 
 namespace ZeldaGame.GameScripts.StateMachine.GameStates
 {

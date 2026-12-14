@@ -1,4 +1,6 @@
-﻿namespace ZeldaGame.GameScripts.Tilemapping
+using ZeldaGame.GameScripts.Sprites;
+
+namespace ZeldaGame.GameScripts.Tilemapping
 {
     public class Tileset
     {

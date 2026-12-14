@@ -1,4 +1,4 @@
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Interfaces;
 
 public interface IProjectile : ICollidable, IGameObject
 {

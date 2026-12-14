@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.StateMachine.GameStates;
 
 namespace ZeldaGame.GameScripts.Commands

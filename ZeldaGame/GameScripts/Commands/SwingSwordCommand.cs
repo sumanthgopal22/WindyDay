@@ -1,4 +1,6 @@
-namespace ZeldaGame;
+using ZeldaGame.GameScripts.Interfaces;
+
+namespace ZeldaGame.GameScripts.Commands;
 
 public class SwingSwordCommand : ICommand
 {

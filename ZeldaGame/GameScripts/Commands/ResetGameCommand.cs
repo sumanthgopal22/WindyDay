@@ -1,6 +1,7 @@
+using ZeldaGame.GameScripts.Interfaces;
 using ZeldaGame.GameScripts.StateMachine.GameStates;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Commands;
 
 public class ResetGameCommand : ICommand
 {

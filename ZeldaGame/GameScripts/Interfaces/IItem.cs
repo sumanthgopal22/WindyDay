@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Interfaces;
 
 public interface IItem : IGameObject, ICollidable
 {

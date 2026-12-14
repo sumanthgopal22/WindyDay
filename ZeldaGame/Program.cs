@@ -1,2 +1,2 @@
-using var game = new ZeldaGame.Game1();
+using var game = new ZeldaGame.GameScripts.Game1();
 game.Run();

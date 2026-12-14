@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Controllers;
 
 public class KeyboardController : IController
 {

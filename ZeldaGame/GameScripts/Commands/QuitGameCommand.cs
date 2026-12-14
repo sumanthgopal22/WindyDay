@@ -1,6 +1,7 @@
 using MonoGameLibrary;
+using ZeldaGame.GameScripts.Interfaces;
 
-namespace ZeldaGame;
+namespace ZeldaGame.GameScripts.Commands;
 
 public class QuitGameCommand : ICommand
 {
