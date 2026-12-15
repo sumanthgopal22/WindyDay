@@ -18,8 +18,7 @@ namespace ZeldaGame.GameScripts.Level
         {
             Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
 
-            // The boss always drops a heart container
-            if (enemy is AquamentusEnemy)
+            if (enemy is AquamentusEnemy || enemy is DodongoEnemy)
             {
                 ISprite heartContainerSprite = ItemSpriteFactory.Instance.CreateHeartContainerSprite();
                 IItem heartContainer = new HeartContainerItem(heartContainerSprite, enemyCenter);

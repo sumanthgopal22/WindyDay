@@ -58,7 +58,10 @@ namespace ZeldaGame.GameScripts.Level
             {
                 foreach (EnemySpawn spawn in tilemap.EnemySpawns)
                 {
-                    Vector2 position = spawn.Type.Equals("Aquamentus", StringComparison.OrdinalIgnoreCase)
+                    // Bosses spawn exactly where the level file puts them
+                    bool isBoss = spawn.Type.Equals("Aquamentus", StringComparison.OrdinalIgnoreCase)
+                        || spawn.Type.Equals("Dodongo", StringComparison.OrdinalIgnoreCase);
+                    Vector2 position = isBoss
                         ? spawn.Position
                         : GetRandomizedEnemyPosition(entities, tilemap, spawn);
 
@@ -188,6 +191,7 @@ namespace ZeldaGame.GameScripts.Level
                 "keese" => new KeeseEnemy(position),
                 "stalfos" => new StalfosEnemy(position),
                 "wallmaster" => new WallMasterEnemy(position),
+                "dodongo" => new DodongoEnemy(position),
                 _ => throw new InvalidOperationException($"Unknown enemy type '{type}' in room '{levelFile}'.")
             };
         }

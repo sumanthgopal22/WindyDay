@@ -144,4 +144,52 @@ public class EnemySpriteFactory
         // Return the animated fireball sprite
         return new AnimatedSprite(bossEnemies, fireballSourceRectangles, fireballFrameDuration);
     }
+
+    public ISprite CreateDodongoSprite(SpriteDirection direction)
+    {
+        // Extract dodongo frames from spritesheet and set a frame duration
+        // Up and down only have one walking frame each, so animate by alternating between the original and a flipped copy
+        Rectangle[] dodongoDownSourceRectangles = [new Rectangle(1, 58, 15, 16), new Rectangle(1, 58, 15, 16)];
+        Rectangle[] dodongoUpSourceRectangles = [new Rectangle(35, 58, 16, 16), new Rectangle(35, 58, 16, 16)];
+        SpriteEffects[] dodongoFlipEffects = [SpriteEffects.None, SpriteEffects.FlipHorizontally];
+        Rectangle[] dodongoSideSourceRectangles = [new Rectangle(69, 58, 28, 16), new Rectangle(102, 58, 28, 16)];
+        double dodongoFrameDuration = 0.2;
+
+        if (direction == SpriteDirection.Down)
+        {
+            return new AnimatedSprite(bossEnemies, dodongoDownSourceRectangles, dodongoFrameDuration, dodongoFlipEffects);
+        }
+        else if (direction == SpriteDirection.Up)
+        {
+            return new AnimatedSprite(bossEnemies, dodongoUpSourceRectangles, dodongoFrameDuration, dodongoFlipEffects);
+        }
+        else if (direction == SpriteDirection.Left)
+        {
+            return new AnimatedSprite(bossEnemies, dodongoSideSourceRectangles, dodongoFrameDuration, SpriteEffects.FlipHorizontally);
+        }
+        else
+        {
+            return new AnimatedSprite(bossEnemies, dodongoSideSourceRectangles, dodongoFrameDuration);
+        }
+    }
+
+    public ISprite CreateDodongoBloatedSprite(SpriteDirection direction)
+    {
+        if (direction == SpriteDirection.Down)
+        {
+            return new AnimatedSprite(bossEnemies, [new Rectangle(18, 58, 16, 16)], 1.0);
+        }
+        else if (direction == SpriteDirection.Up)
+        {
+            return new AnimatedSprite(bossEnemies, [new Rectangle(52, 58, 16, 16)], 1.0);
+        }
+        else if (direction == SpriteDirection.Left)
+        {
+            return new AnimatedSprite(bossEnemies, [new Rectangle(135, 58, 32, 16)], 1.0, SpriteEffects.FlipHorizontally);
+        }
+        else
+        {
+            return new AnimatedSprite(bossEnemies, [new Rectangle(135, 58, 32, 16)], 1.0);
+        }
+    }
 }

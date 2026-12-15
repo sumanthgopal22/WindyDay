@@ -3,16 +3,6 @@ using ZeldaGame.GameScripts.Projectiles;
 
 namespace ZeldaGame.GameScripts.Players;
 
-public enum EquippableItem
-{
-    None,
-    Boomerang,
-    Bomb,
-    Bow,
-    BlueCandle,
-    BluePotion
-}
-
 public class PlayerInventory
 {
     private const int DefaultMaxBombs = 8;
@@ -67,8 +57,6 @@ public class PlayerInventory
         EquippedItem = item;
         return true;
     }
-
-    // --- Pickups ---
 
     public void CollectBoomerang()
     {
@@ -142,8 +130,6 @@ public class PlayerInventory
     public void CollectMap() => HasMap = true;
 
     public void CollectCompass() => HasCompass = true;
-
-    // --- Consumption ---
 
     public bool TryUseBomb()
     {

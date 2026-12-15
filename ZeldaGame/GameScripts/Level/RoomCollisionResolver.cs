@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using ZeldaGame.GameScripts.Collision;
 using ZeldaGame.GameScripts.Collision.Handlers;
 using ZeldaGame.GameScripts.Interfaces;
-using ZeldaGame.GameScripts.Players;
 using ZeldaGame.GameScripts.StateMachine.GameStates;
 using ZeldaGame.GameScripts.Tilemapping;
 

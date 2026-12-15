@@ -4,40 +4,10 @@ using System;
 using System.Collections.Generic;
 using ZeldaGame.GameScripts.Enemies.EnemyEffects;
 using ZeldaGame.GameScripts.Interfaces;
-using ZeldaGame.GameScripts.Players;
 using ZeldaGame.GameScripts.Tilemapping;
 
 namespace ZeldaGame.GameScripts.Level
 {
-    internal sealed class RoomEntities
-    {
-        public List<IEnemy> Enemies { get; } = new();
-        public List<IItem> Items { get; } = new();
-        public List<IProjectile> Projectiles { get; } = new();
-        public List<EnemyDeathEffect> DeathEffects { get; } = new();
-        public List<EnemySpawnEffect> SpawnEffects { get; } = new();
-
-        // Enemies stay hidden and frozen until their spawn clouds finish
-        public bool IsSpawning => SpawnEffects.Count > 0;
-        public List<Vector2> SpawnPositions { get; } = new();
-    }
-
-    internal sealed class RoomState
-    {
-        public string LevelFile { get; init; }
-        public Tilemap Tilemap { get; init; }
-        public Rectangle Bounds { get; init; }
-        public RoomEntities Entities { get; init; }
-    }
-
-    internal sealed class RoomTransition
-    {
-        public RoomState Source { get; init; }
-        public RoomState Destination { get; init; }
-        public RoomDoor Door { get; init; }
-        public float ElapsedSeconds { get; set; }
-    }
-
     internal sealed class RoomManager
     {
         private const float RoomTransitionDuration = 0.35f;

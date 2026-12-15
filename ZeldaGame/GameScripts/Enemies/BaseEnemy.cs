@@ -63,6 +63,10 @@ public abstract class BaseEnemy : IEnemy
     {
     }
 
+    protected virtual void OnDamaged()
+    {
+    }
+
     // By default, step back out of the wall and pick a new random direction
     protected virtual void OnHitWall()
     {
@@ -109,6 +113,10 @@ public abstract class BaseEnemy : IEnemy
         {
             IsAlive = false;
             IsCollidable = false;
+        }
+        else
+        {
+            OnDamaged();
         }
     }
 
