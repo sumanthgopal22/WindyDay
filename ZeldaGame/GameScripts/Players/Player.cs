@@ -67,11 +67,8 @@ public class Player : IPlayer
 
     private SpriteDirection finalDirection;
     public SpriteDirection FacingDirection => finalDirection;
-    private Boomerang activeBoomerang;
-    private Arrow activeArrow;
     private SwordBeam activeSwordBeam;
-    private Flame activeFlame;
-    private Bomb bomb;
+    private PlayerActions actions;
     private IItem heldItem;
     private readonly Color spriteTint;
     private readonly bool useAlternateSpriteSheet;
@@ -157,71 +154,7 @@ public class Player : IPlayer
 
     public void UseEquippedItem()
     {
-        if (IsUsingItem || IsSwingingSword || IsDamaged || IsDead)
-        {
-            return;
-        }
-
-        switch (Inventory.EquippedItem)
-        {
-            case EquippableItem.Boomerang:
-                if (!Inventory.HasBoomerang || (activeBoomerang != null && activeBoomerang.IsActive))
-                {
-                    return;
-                }
-
-                BoomerangThrow();
-                sprite.PlayAction(LinkSpriteAction.UseItem);
-                ChangeState(new UsingItemLinkState(this));
-                break;
-
-            case EquippableItem.Bow:
-                if ((activeArrow != null && activeArrow.IsActive) || !Inventory.TryUseArrow())
-                {
-                    return;
-                }
-
-                FireArrow();
-                sprite.PlayAction(LinkSpriteAction.UseItem);
-                ChangeState(new UsingItemLinkState(this));
-                break;
-
-            case EquippableItem.Bomb:
-                if (!Inventory.TryUseBomb())
-                {
-                    return;
-                }
-
-                PlaceBomb();
-                ChangeState(new UsingItemLinkState(this));
-                break;
-
-            case EquippableItem.BlueCandle:
-                // Only one flame can be burning at a time
-                if (!Inventory.HasBlueCandle || (activeFlame != null && activeFlame.IsActive))
-                {
-                    return;
-                }
-
-                UseBlueCandle();
-                sprite.PlayAction(LinkSpriteAction.UseItem);
-                ChangeState(new UsingItemLinkState(this));
-                break;
-
-            case EquippableItem.BluePotion:
-                if (Health >= MaxHealth || !Inventory.TryUseBluePotion())
-                {
-                    return;
-                }
-
-                Health = MaxHealth;
-                SoundManager.Instance.Play(Sfx.GetHeart);
-                break;
-
-            case EquippableItem.None:
-            default:
-                return;
-        }
+        actions.UseEquippedItem();
     }
 
     public void PickUpItem(IItem item)
@@ -234,52 +167,6 @@ public class Player : IPlayer
     public void DropHeldItem()
     {
         heldItem = null;
-    }
-
-    // Matches the original Zelda
-    private const float BoomerangSpeed = 4 * 4;
-    private const int BoomerangStepsOut = 128 / 4;
-
-    public void BoomerangThrow()
-    {
-        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * BoomerangSpeed;
-
-        Vector2 throwPosition = new Vector2(position.X + 13, position.Y + 16);
-        activeBoomerang = new Boomerang(throwPosition, velocity, BoomerangStepsOut, isHostile: false,
-                                        returnTarget: () => position + sprite.Size / 2);
-        ProjectileSpawned?.Invoke(activeBoomerang);
-        SoundManager.Instance.Play(Sfx.BoomerangThrow);
-    }
-
-
-    private const float ArrowSpeed = 4 * 4;
-
-    public void FireArrow()
-    {
-        Vector2 velocity = DirectionHelper.ToVector(finalDirection) * ArrowSpeed;
-
-        Vector2 linkCenter = position + sprite.Size / 2;
-        activeArrow = new Arrow(linkCenter, velocity);
-        ProjectileSpawned?.Invoke(activeArrow);
-    }
-
-    public void UseBlueCandle()
-    {
-        Vector2 linkCenter = position + sprite.Size / 2;
-        Vector2 flameStart = linkCenter + DirectionHelper.ToVector(finalDirection) * sprite.Size;
-        activeFlame = new Flame(flameStart, finalDirection);
-        ProjectileSpawned?.Invoke(activeFlame);
-    }
-
-    public void PlaceBomb()
-    {
-        Vector2 linkCenter = position + sprite.Size / 2;
-        bomb = new Bomb(linkCenter);
-
-        if (bomb is IProjectile projectile)
-        {
-            ProjectileSpawned?.Invoke(projectile);
-        }
     }
 
     public void SwingSword()
@@ -308,11 +195,8 @@ public class Player : IPlayer
 
     public void ClearProjectiles()
     {
-        activeBoomerang = null;
-        activeArrow = null;
         activeSwordBeam = null;
-        activeFlame = null;
-        bomb = null;
+        actions?.ClearProjectiles();
     }
 
     public void OnCollideWithEnemy(ICollidable target, CollisionSide side)
@@ -393,6 +277,7 @@ public class Player : IPlayer
         position = new Vector2(Game1.GameWidth, Game1.GameHeight) * 0.5f;
         sprite = LinkSpriteFactory.Instance.CreateLinkSprite(spriteTint, useAlternateSpriteSheet);
         stateMachine = new LinkStateMachine(this);
+        actions = new PlayerActions(this, sprite, projectile => ProjectileSpawned?.Invoke(projectile));
         IsIdle = true;
     }
 
