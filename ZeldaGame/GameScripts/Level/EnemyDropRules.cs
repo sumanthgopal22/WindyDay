@@ -18,12 +18,20 @@ namespace ZeldaGame.GameScripts.Level
         {
             Vector2 enemyCenter = enemy.BoundingBox.Center.ToVector2();
 
-            if (enemy is AquamentusEnemy || enemy is DodongoEnemy)
+            if (enemy is AquamentusEnemy)
             {
                 ISprite heartContainerSprite = ItemSpriteFactory.Instance.CreateHeartContainerSprite();
                 IItem heartContainer = new HeartContainerItem(heartContainerSprite, enemyCenter);
                 CenterItemOn(heartContainer, enemyCenter);
                 return heartContainer;
+            }
+
+            if (enemy is DodongoEnemy)
+            {
+                ISprite pirateTokenSprite = ItemSpriteFactory.Instance.CreatePirateToken();
+                IItem pirateToken = new PirateTokenItem(pirateTokenSprite, enemyCenter);
+                CenterItemOn(pirateToken, enemyCenter);
+                return pirateToken;
             }
 
             if (enemy is KeeseEnemy || enemy is GelEnemy || enemy is ZolEnemy)

@@ -257,7 +257,7 @@
 /processorParam:Version=3.8.5.1
 /build:spritesheets/Link2.png
 
-#begin spritesheets/PirateToken.png
+#begin spritesheets/PirateToken_60x34.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -268,5 +268,5 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.5.1
-/build:spritesheets/PirateToken.png
+/build:spritesheets/PirateToken_60x34.png;spritesheets/PirateToken.png
 

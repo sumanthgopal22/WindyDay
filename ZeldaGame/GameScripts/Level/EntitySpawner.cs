@@ -33,7 +33,8 @@ namespace ZeldaGame.GameScripts.Level
                 pos => new RupeeItem(ItemSpriteFactory.Instance.CreateRupeeSprite(), pos),
                 pos => new TriforceShardItem(ItemSpriteFactory.Instance.CreateTriforceShardSprite(), pos),
                 pos => new WoodenArrowItem(ItemSpriteFactory.Instance.CreateWoodenArrowSprite(), pos),
-                pos => new WoodenBoomerangItem(ItemSpriteFactory.Instance.CreateWoodenBoomerangSprite(), pos)
+                pos => new WoodenBoomerangItem(ItemSpriteFactory.Instance.CreateWoodenBoomerangSprite(), pos),
+                pos => new PirateTokenItem(ItemSpriteFactory.Instance.CreatePirateToken(), pos),
             };
         }
 
@@ -177,6 +178,7 @@ namespace ZeldaGame.GameScripts.Level
                 "triforce" or "triforceshard" => new TriforceShardItem(ItemSpriteFactory.Instance.CreateTriforceShardSprite(), spawn.Position),
                 "arrow" or "woodenarrow" => new WoodenArrowItem(ItemSpriteFactory.Instance.CreateWoodenArrowSprite(), spawn.Position),
                 "boomerang" => new WoodenBoomerangItem(ItemSpriteFactory.Instance.CreateWoodenBoomerangSprite(), spawn.Position),
+                "piratetoken" => new PirateTokenItem(ItemSpriteFactory.Instance.CreatePirateToken(), spawn.Position),
                 _ => throw new InvalidOperationException($"Unknown item type '{spawn.Type}' in room '{levelFile}'.")
             };
         }

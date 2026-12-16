@@ -28,6 +28,7 @@ namespace ZeldaGame.GameScripts.Achievements
             ["woodenarrow"] = "Achievement: Wooden Arrow!",
             ["boomerang"] = "Achievement: Wooden Boomerang!",
             ["woodenboomerang"] = "Achievement: Wooden Boomerang!",
+            ["piratetoken"] = "Achievement: PIRATE TOKEN ACCESS!",
         };
 
 

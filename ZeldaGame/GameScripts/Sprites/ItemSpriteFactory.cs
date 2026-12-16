@@ -9,6 +9,7 @@ public class ItemSpriteFactory
 {
     private Texture2D items;
     private Texture2D link;
+    private Texture2D pirateToken;
     public static ItemSpriteFactory Instance { get; } = new ItemSpriteFactory();
     private ItemSpriteFactory() { }
 
@@ -18,6 +19,7 @@ public class ItemSpriteFactory
         // (That boomerang throw also gets used for goriya)
         items = Core.Content.Load<Texture2D>("spritesheets/Items");
         link = Core.Content.Load<Texture2D>("spritesheets/Link");
+        pirateToken = Core.Content.Load<Texture2D>("spritesheets/PirateToken");
     }
 
     /* Animated Items */
@@ -201,5 +203,11 @@ public class ItemSpriteFactory
 
         // Return the normal key sprite
         return new NonAnimatedSprite(items, mapSourceRectangle);
+    }
+    
+    public ISprite CreatePirateToken()
+    {
+        Rectangle pirateTokenSourceRectangle = new Rectangle(19, 5, 23, 24);
+        return new NonAnimatedSprite(pirateToken, pirateTokenSourceRectangle);
     }
 }

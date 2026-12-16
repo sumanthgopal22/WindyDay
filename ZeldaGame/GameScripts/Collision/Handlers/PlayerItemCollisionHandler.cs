@@ -52,6 +52,10 @@ public static class PlayerItemCollisionHandler
                 player.MaxHealth += 2;
                 player.Health = player.MaxHealth;
                 break;
+            case PirateTokenItem:
+                player.MaxHealth += 100;
+                player.Health = player.MaxHealth;
+                break;
         }
 
         GameplayScreen.NotifyItemCollected(GetItemTypeKey(item));
@@ -80,7 +84,8 @@ public static class PlayerItemCollisionHandler
             || item is WoodenBoomerangItem
             || item is HeartContainerItem
             || item is TriforceShardItem
-            || item is BlueCandleItem;
+            || item is BlueCandleItem
+            || item is PirateTokenItem;
     }
 
     private static string GetItemTypeKey(IItem item) => item switch
@@ -100,6 +105,7 @@ public static class PlayerItemCollisionHandler
         TriforceShardItem => "triforce",
         WoodenArrowItem => "woodenarrow",
         WoodenBoomerangItem => "woodenboomerang",
+        PirateTokenItem => "piratetoken",
         _ => null
     };
 }
