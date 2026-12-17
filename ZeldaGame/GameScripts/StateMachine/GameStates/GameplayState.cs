@@ -45,6 +45,15 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
                 return;
             }
 
+            if (currentKeyboardState.IsKeyDown(Keys.O) &&
+                previousKeyboardState.IsKeyUp(Keys.O))
+            {
+                previousKeyboardState = currentKeyboardState;
+                game.ChangeState(new AchievementState(game));
+                return;
+            }
+            
+
             // Update controllers and player when playing 
             foreach (IController controller in game.ControllerList)
             {
