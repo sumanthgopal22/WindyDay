@@ -24,7 +24,7 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
         {
             System.Diagnostics.Debug.WriteLine("Entering PauseGameState.");
 
-            game.CurrentScreen = game.GameplayScreen;
+            game.CurrentScreen = game.PauseScreen;
 
             // So holding P doesn't immediately resume.
             previousKeyboardState = Keyboard.GetState();

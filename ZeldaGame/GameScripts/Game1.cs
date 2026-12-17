@@ -31,7 +31,7 @@ public class Game1 : Core
     public IScreen GameOverScreen { get; private set; }
     public IScreen GameWinScreen { get; private set; }
     public IScreen ItemSelectScreen { get; private set; }
-    public IScreen AchievementScreen { get; private set; }
+    public IScreen PauseScreen { get; private set; }
 
     // State machine
     public GameStateMachine GameStateMachine { get; set; }
@@ -66,7 +66,7 @@ public class Game1 : Core
         GameOverScreen = new GameOverScreen(this);
         GameWinScreen = new GameWinScreen(this);
         ItemSelectScreen = new ItemSelectScreen(this);
-        AchievementScreen = new AchievementScreen(this);
+        PauseScreen = new PauseScreen(this);
         CurrentScreen = MainMenuScreen;
 
         // Initialize state machine
@@ -127,7 +127,7 @@ public class Game1 : Core
         ItemSelectScreen.LoadContent(Content, GraphicsDevice);
         GameOverScreen.LoadContent(Content, GraphicsDevice);
         GameWinScreen.LoadContent(Content, GraphicsDevice);
-        AchievementScreen.LoadContent(Content, GraphicsDevice);
+        PauseScreen.LoadContent(Content, GraphicsDevice);
     }
 
     protected override void Update(GameTime gameTime)

@@ -11,12 +11,12 @@ using ZeldaGame.GameScripts.Achievements;
 
 namespace ZeldaGame.GameScripts.Screens
 {
-    public class AchievementScreen : IScreen
+    public class PauseScreen : IScreen
     {
         private Game1 game;
         private SpriteFont font;
 
-        public AchievementScreen(Game1 game)
+        public PauseScreen(Game1 game)
         {
             this.game = game;
         }
@@ -33,8 +33,8 @@ namespace ZeldaGame.GameScripts.Screens
 
         public void Draw(SpriteBatch spriteBatch, GameTime gameTime)
         {
-            string message = "Achievements:";
-            string instructions = "Press O to return";
+            string message = "Paused";
+            string instructions = "Press P to return";
 
             float scale = 3.0f;
 

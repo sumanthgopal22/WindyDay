@@ -44,14 +44,6 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
                 game.ChangeState(new ItemSelectState(game));
                 return;
             }
-
-            if (currentKeyboardState.IsKeyDown(Keys.O) &&
-                previousKeyboardState.IsKeyUp(Keys.O))
-            {
-                previousKeyboardState = currentKeyboardState;
-                game.ChangeState(new AchievementState(game));
-                return;
-            }
             
 
             // Update controllers and player when playing 
