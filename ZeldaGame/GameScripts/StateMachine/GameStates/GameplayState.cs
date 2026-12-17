@@ -10,6 +10,11 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
     {
         private Game1 game;
         private KeyboardState previousKeyboardState;
+        private readonly Keys[] konamiCode =
+        {
+            Keys.Up, Keys.Up, Keys.Down, Keys.Down, Keys.Left, Keys.Right, Keys.Left, Keys.Right
+        };
+        private int konamiCodeIndex = 0;
 
         public GameplayState(Game1 game)
         {
@@ -43,6 +48,25 @@ namespace ZeldaGame.GameScripts.StateMachine.GameStates
             {
                 game.ChangeState(new ItemSelectState(game));
                 return;
+            }
+
+            foreach(Keys key in currentKeyboardState.GetPressedKeys())
+            {
+                if (previousKeyboardState.IsKeyUp(key))
+                {
+                    if (key == konamiCode[konamiCodeIndex])
+                    {
+                        konamiCodeIndex++;
+                        if (konamiCodeIndex == konamiCode.Length)
+                        {
+                            game.ChangeState(new CreditsState(game));
+                            return;
+                        }
+                    } else
+                    {
+                        konamiCodeIndex = 0;
+                    }
+                }
             }
             
 
